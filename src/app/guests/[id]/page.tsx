@@ -206,13 +206,21 @@ export default async function GuestDetailsPage({ params }: Props) {
         </section>
 
         <section className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-          <div className="border-b border-gray-200 p-5">
-            <h2 className="text-lg font-semibold text-gray-900">
-              Reservation History
-            </h2>
-            <p className="mt-1 text-sm text-gray-500">
-              All reservations associated with this guest.
-            </p>
+          <div className="flex flex-col gap-3 border-b border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-lg font-semibold text-gray-900">
+                Reservation History
+              </h2>
+              <p className="mt-1 text-sm text-gray-500">
+                All reservations associated with this guest.
+              </p>
+            </div>
+            <a
+              href={`/api/exports/guests/${guest.id}/reservations`}
+              className="inline-flex items-center justify-center rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:border-blue-300"
+            >
+              Download history (CSV)
+            </a>
           </div>
 
           {guest.reservations.length === 0 ? (
@@ -237,6 +245,7 @@ export default async function GuestDetailsPage({ params }: Props) {
                     <th className="px-5 py-4 font-semibold">Total</th>
                     <th className="px-5 py-4 font-semibold">Balance</th>
                     <th className="px-5 py-4 font-semibold">Status</th>
+                    <th className="px-5 py-4 font-semibold">Action</th>
                   </tr>
                 </thead>
 
@@ -298,6 +307,14 @@ export default async function GuestDetailsPage({ params }: Props) {
                         >
                           {reservation.status.replaceAll("_", " ")}
                         </span>
+                      </td>
+                      <td className="px-5 py-4">
+                        <Link
+                          href={`/guests/${guest.id}/reservations/${reservation.id}/print`}
+                          className="text-sm font-medium text-blue-600 hover:underline"
+                        >
+                          Download PDF
+                        </Link>
                       </td>
                     </tr>
                   ))}
