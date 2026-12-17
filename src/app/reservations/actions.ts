@@ -286,13 +286,20 @@ export async function createReservation(
       });
     });
 
-    revalidatePath("/reservations");
-    revalidatePath("/");
-    revalidatePath("/rooms");
-    await invalidateCache(
-      CACHE_KEYS.dashboard,
-      CACHE_KEYS.paymentReservations
-    );
+    try {
+      revalidatePath("/reservations");
+      revalidatePath("/");
+      revalidatePath("/rooms");
+      await invalidateCache(
+        CACHE_KEYS.dashboard,
+        CACHE_KEYS.paymentReservations
+      );
+    } catch (sideEffectError) {
+      console.error(
+        "Reservation created but post-create refresh failed:",
+        sideEffectError
+      );
+    }
 
     return {
       success: true,
@@ -354,11 +361,24 @@ export async function createReservation(
           message: "That transaction reference is already in use.",
         };
       }
+
+      if (error.code === "P2021" || error.code === "P2022") {
+        return {
+          success: false,
+          message:
+            "The database schema is out of date. Run the latest Prisma migrations and try again.",
+        };
+      }
     }
+
+    const detail =
+      error instanceof Error && error.message
+        ? ` (${error.message})`
+        : "";
 
     return {
       success: false,
-      message: "Could not create the reservation. Please try again.",
+      message: `Could not create the reservation. Please try again.${detail}`,
     };
   }
 }
