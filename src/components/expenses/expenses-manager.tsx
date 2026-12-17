@@ -246,11 +246,16 @@ export default function ExpensesManager({
             <h1 className="mt-1 text-3xl font-bold tracking-tight">Expenses</h1>
             <p className="mt-2 text-sm text-gray-500">Track expenses and see your net profit by month, year, or custom period.</p>
           </div>
-          {canCreate && (
-            <button type="button" onClick={openCreate} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
-              <Plus size={18} /> Add expense
-            </button>
-          )}
+          <div className="flex flex-wrap gap-2">
+            <a href="/api/exports/expenses" className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:border-blue-300">
+              Export CSV
+            </a>
+            {canCreate && (
+              <button type="button" onClick={openCreate} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
+                <Plus size={18} /> Add expense
+              </button>
+            )}
+          </div>
         </header>
 
         <section className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm">

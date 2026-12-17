@@ -1,6 +1,5 @@
-﻿"use client";
+"use client";
 
-import Image from "next/image";
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ShieldCheck, Sparkles, ArrowRight, Moon, Sun } from "lucide-react";
@@ -27,9 +26,11 @@ function inferRoleFromEmail(value: string): UserRole {
 
 export default function LoginForm({
   guesthouseName,
+  logoUrl = "/guesthouse-logo.jpg",
   demoAccounts = [],
 }: {
   guesthouseName: string;
+  logoUrl?: string;
   demoAccounts?: DemoAccount[];
 }) {
   const router = useRouter();
@@ -80,13 +81,10 @@ export default function LoginForm({
             <div className="login-hero-top">
               <div className="login-brand">
                 <div className="login-brand-icon">
-                  <Image
-                    src="/guesthouse-logo.jpg"
+                  <img
+                    src={logoUrl || "/guesthouse-logo.jpg"}
                     alt={`${guesthouseName} logo`}
-                    width={48}
-                    height={48}
                     className="brand-logo-img"
-                    priority
                   />
                 </div>
                 <div className="login-brand-copy">

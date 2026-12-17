@@ -57,7 +57,8 @@ export const ModelName = {
   Reservation: 'Reservation',
   Payment: 'Payment',
   GuestHouseSettings: 'GuestHouseSettings',
-  Expense: 'Expense'
+  Expense: 'Expense',
+  AuditLog: 'AuditLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -163,6 +164,7 @@ export const GuestHouseSettingsScalarFieldEnum = {
   email: 'email',
   phone: 'phone',
   address: 'address',
+  logoUrl: 'logoUrl',
   checkInTime: 'checkInTime',
   checkOutTime: 'checkOutTime',
   currency: 'currency',
@@ -185,6 +187,20 @@ export const ExpenseScalarFieldEnum = {
 } as const
 
 export type ExpenseScalarFieldEnum = (typeof ExpenseScalarFieldEnum)[keyof typeof ExpenseScalarFieldEnum]
+
+
+export const AuditLogScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  userName: 'userName',
+  action: 'action',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  details: 'details',
+  createdAt: 'createdAt'
+} as const
+
+export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
 
 
 export const SortOrder = {

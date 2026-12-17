@@ -8,6 +8,7 @@ export type GuesthouseSettings = {
   email: string;
   phone: string;
   address: string;
+  logoUrl: string;
   checkInTime: string;
   checkOutTime: string;
   currency: string;
@@ -18,6 +19,7 @@ const defaultSettings: GuesthouseSettings = {
   email: "",
   phone: "",
   address: "",
+  logoUrl: "",
   checkInTime: "12:00",
   checkOutTime: "11:00",
   currency: "ETB",
@@ -37,6 +39,7 @@ export const getGuesthouseSettings = cache(
           email: settings.email ?? "",
           phone: settings.phone ?? "",
           address: settings.address ?? "",
+          logoUrl: settings.logoUrl ?? "",
           checkInTime: settings.checkInTime,
           checkOutTime: settings.checkOutTime,
           currency: settings.currency,

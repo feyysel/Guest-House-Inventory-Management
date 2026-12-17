@@ -30,6 +30,7 @@ export type GuestHouseSettingsMinAggregateOutputType = {
   email: string | null
   phone: string | null
   address: string | null
+  logoUrl: string | null
   checkInTime: string | null
   checkOutTime: string | null
   currency: string | null
@@ -43,6 +44,7 @@ export type GuestHouseSettingsMaxAggregateOutputType = {
   email: string | null
   phone: string | null
   address: string | null
+  logoUrl: string | null
   checkInTime: string | null
   checkOutTime: string | null
   currency: string | null
@@ -56,6 +58,7 @@ export type GuestHouseSettingsCountAggregateOutputType = {
   email: number
   phone: number
   address: number
+  logoUrl: number
   checkInTime: number
   checkOutTime: number
   currency: number
@@ -71,6 +74,7 @@ export type GuestHouseSettingsMinAggregateInputType = {
   email?: true
   phone?: true
   address?: true
+  logoUrl?: true
   checkInTime?: true
   checkOutTime?: true
   currency?: true
@@ -84,6 +88,7 @@ export type GuestHouseSettingsMaxAggregateInputType = {
   email?: true
   phone?: true
   address?: true
+  logoUrl?: true
   checkInTime?: true
   checkOutTime?: true
   currency?: true
@@ -97,6 +102,7 @@ export type GuestHouseSettingsCountAggregateInputType = {
   email?: true
   phone?: true
   address?: true
+  logoUrl?: true
   checkInTime?: true
   checkOutTime?: true
   currency?: true
@@ -183,6 +189,7 @@ export type GuestHouseSettingsGroupByOutputType = {
   email: string | null
   phone: string | null
   address: string | null
+  logoUrl: string | null
   checkInTime: string
   checkOutTime: string
   currency: string
@@ -217,6 +224,7 @@ export type GuestHouseSettingsWhereInput = {
   email?: Prisma.StringNullableFilter<"GuestHouseSettings"> | string | null
   phone?: Prisma.StringNullableFilter<"GuestHouseSettings"> | string | null
   address?: Prisma.StringNullableFilter<"GuestHouseSettings"> | string | null
+  logoUrl?: Prisma.StringNullableFilter<"GuestHouseSettings"> | string | null
   checkInTime?: Prisma.StringFilter<"GuestHouseSettings"> | string
   checkOutTime?: Prisma.StringFilter<"GuestHouseSettings"> | string
   currency?: Prisma.StringFilter<"GuestHouseSettings"> | string
@@ -230,6 +238,7 @@ export type GuestHouseSettingsOrderByWithRelationInput = {
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
+  logoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   checkInTime?: Prisma.SortOrder
   checkOutTime?: Prisma.SortOrder
   currency?: Prisma.SortOrder
@@ -246,6 +255,7 @@ export type GuestHouseSettingsWhereUniqueInput = Prisma.AtLeast<{
   email?: Prisma.StringNullableFilter<"GuestHouseSettings"> | string | null
   phone?: Prisma.StringNullableFilter<"GuestHouseSettings"> | string | null
   address?: Prisma.StringNullableFilter<"GuestHouseSettings"> | string | null
+  logoUrl?: Prisma.StringNullableFilter<"GuestHouseSettings"> | string | null
   checkInTime?: Prisma.StringFilter<"GuestHouseSettings"> | string
   checkOutTime?: Prisma.StringFilter<"GuestHouseSettings"> | string
   currency?: Prisma.StringFilter<"GuestHouseSettings"> | string
@@ -259,6 +269,7 @@ export type GuestHouseSettingsOrderByWithAggregationInput = {
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
+  logoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   checkInTime?: Prisma.SortOrder
   checkOutTime?: Prisma.SortOrder
   currency?: Prisma.SortOrder
@@ -278,6 +289,7 @@ export type GuestHouseSettingsScalarWhereWithAggregatesInput = {
   email?: Prisma.StringNullableWithAggregatesFilter<"GuestHouseSettings"> | string | null
   phone?: Prisma.StringNullableWithAggregatesFilter<"GuestHouseSettings"> | string | null
   address?: Prisma.StringNullableWithAggregatesFilter<"GuestHouseSettings"> | string | null
+  logoUrl?: Prisma.StringNullableWithAggregatesFilter<"GuestHouseSettings"> | string | null
   checkInTime?: Prisma.StringWithAggregatesFilter<"GuestHouseSettings"> | string
   checkOutTime?: Prisma.StringWithAggregatesFilter<"GuestHouseSettings"> | string
   currency?: Prisma.StringWithAggregatesFilter<"GuestHouseSettings"> | string
@@ -291,6 +303,7 @@ export type GuestHouseSettingsCreateInput = {
   email?: string | null
   phone?: string | null
   address?: string | null
+  logoUrl?: string | null
   checkInTime?: string
   checkOutTime?: string
   currency?: string
@@ -304,6 +317,7 @@ export type GuestHouseSettingsUncheckedCreateInput = {
   email?: string | null
   phone?: string | null
   address?: string | null
+  logoUrl?: string | null
   checkInTime?: string
   checkOutTime?: string
   currency?: string
@@ -317,6 +331,7 @@ export type GuestHouseSettingsUpdateInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   checkInTime?: Prisma.StringFieldUpdateOperationsInput | string
   checkOutTime?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
@@ -330,6 +345,7 @@ export type GuestHouseSettingsUncheckedUpdateInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   checkInTime?: Prisma.StringFieldUpdateOperationsInput | string
   checkOutTime?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
@@ -343,6 +359,7 @@ export type GuestHouseSettingsCreateManyInput = {
   email?: string | null
   phone?: string | null
   address?: string | null
+  logoUrl?: string | null
   checkInTime?: string
   checkOutTime?: string
   currency?: string
@@ -356,6 +373,7 @@ export type GuestHouseSettingsUpdateManyMutationInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   checkInTime?: Prisma.StringFieldUpdateOperationsInput | string
   checkOutTime?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
@@ -369,6 +387,7 @@ export type GuestHouseSettingsUncheckedUpdateManyInput = {
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   checkInTime?: Prisma.StringFieldUpdateOperationsInput | string
   checkOutTime?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
@@ -382,6 +401,7 @@ export type GuestHouseSettingsCountOrderByAggregateInput = {
   email?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   address?: Prisma.SortOrder
+  logoUrl?: Prisma.SortOrder
   checkInTime?: Prisma.SortOrder
   checkOutTime?: Prisma.SortOrder
   currency?: Prisma.SortOrder
@@ -395,6 +415,7 @@ export type GuestHouseSettingsMaxOrderByAggregateInput = {
   email?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   address?: Prisma.SortOrder
+  logoUrl?: Prisma.SortOrder
   checkInTime?: Prisma.SortOrder
   checkOutTime?: Prisma.SortOrder
   currency?: Prisma.SortOrder
@@ -408,6 +429,7 @@ export type GuestHouseSettingsMinOrderByAggregateInput = {
   email?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   address?: Prisma.SortOrder
+  logoUrl?: Prisma.SortOrder
   checkInTime?: Prisma.SortOrder
   checkOutTime?: Prisma.SortOrder
   currency?: Prisma.SortOrder
@@ -423,6 +445,7 @@ export type GuestHouseSettingsSelect<ExtArgs extends runtime.Types.Extensions.In
   email?: boolean
   phone?: boolean
   address?: boolean
+  logoUrl?: boolean
   checkInTime?: boolean
   checkOutTime?: boolean
   currency?: boolean
@@ -436,6 +459,7 @@ export type GuestHouseSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.
   email?: boolean
   phone?: boolean
   address?: boolean
+  logoUrl?: boolean
   checkInTime?: boolean
   checkOutTime?: boolean
   currency?: boolean
@@ -449,6 +473,7 @@ export type GuestHouseSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.
   email?: boolean
   phone?: boolean
   address?: boolean
+  logoUrl?: boolean
   checkInTime?: boolean
   checkOutTime?: boolean
   currency?: boolean
@@ -462,6 +487,7 @@ export type GuestHouseSettingsSelectScalar = {
   email?: boolean
   phone?: boolean
   address?: boolean
+  logoUrl?: boolean
   checkInTime?: boolean
   checkOutTime?: boolean
   currency?: boolean
@@ -469,7 +495,7 @@ export type GuestHouseSettingsSelectScalar = {
   updatedAt?: boolean
 }
 
-export type GuestHouseSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "guesthouseName" | "email" | "phone" | "address" | "checkInTime" | "checkOutTime" | "currency" | "createdAt" | "updatedAt", ExtArgs["result"]["guestHouseSettings"]>
+export type GuestHouseSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "guesthouseName" | "email" | "phone" | "address" | "logoUrl" | "checkInTime" | "checkOutTime" | "currency" | "createdAt" | "updatedAt", ExtArgs["result"]["guestHouseSettings"]>
 
 export type $GuestHouseSettingsPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "GuestHouseSettings"
@@ -480,6 +506,7 @@ export type $GuestHouseSettingsPayload<ExtArgs extends runtime.Types.Extensions.
     email: string | null
     phone: string | null
     address: string | null
+    logoUrl: string | null
     checkInTime: string
     checkOutTime: string
     currency: string
@@ -913,6 +940,7 @@ export interface GuestHouseSettingsFieldRefs {
   readonly email: Prisma.FieldRef<"GuestHouseSettings", 'String'>
   readonly phone: Prisma.FieldRef<"GuestHouseSettings", 'String'>
   readonly address: Prisma.FieldRef<"GuestHouseSettings", 'String'>
+  readonly logoUrl: Prisma.FieldRef<"GuestHouseSettings", 'String'>
   readonly checkInTime: Prisma.FieldRef<"GuestHouseSettings", 'String'>
   readonly checkOutTime: Prisma.FieldRef<"GuestHouseSettings", 'String'>
   readonly currency: Prisma.FieldRef<"GuestHouseSettings", 'String'>

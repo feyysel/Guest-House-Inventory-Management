@@ -5,6 +5,7 @@ import { Prisma, UserRole } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
 import { authorize } from "@/lib/session";
+import { logAudit } from "@/lib/audit";
 
 export type UserActionResult = {
   success: boolean;
@@ -49,15 +50,17 @@ export async function createUser(
   }
 
   try {
-    await prisma.user.create({
+    const created = await prisma.user.create({
       data: {
         name,
         email,
         role,
         passwordHash: hashPassword(input.password),
       },
+      select: { id: true },
     });
 
+    await logAudit({ user: auth.user, action: "user.created", entityType: "User", entityId: created.id, details: `${name} (${email}, ${role})` });
     revalidatePath("/users");
     return { success: true, message: `${name} was added as ${role.toLowerCase()}.` };
   } catch (error) {
@@ -89,11 +92,13 @@ export async function updateUserRole(
   }
 
   try {
-    await prisma.user.update({
+    const updated = await prisma.user.update({
       where: { id: userId },
       data: { role },
+      select: { email: true, name: true },
     });
 
+    await logAudit({ user: auth.user, action: "user.role_updated", entityType: "User", entityId: userId, details: `${updated.name} (${updated.email}) -> ${role}` });
     revalidatePath("/users");
     return { success: true, message: `Role updated to ${role.toLowerCase()}.` };
   } catch {
@@ -113,11 +118,13 @@ export async function setUserActive(
   }
 
   try {
-    await prisma.user.update({
+    const updated = await prisma.user.update({
       where: { id: userId },
       data: { active },
+      select: { email: true, name: true },
     });
 
+    await logAudit({ user: auth.user, action: active ? "user.activated" : "user.deactivated", entityType: "User", entityId: userId, details: `${updated.name} (${updated.email})` });
     revalidatePath("/users");
     return {
       success: true,
@@ -140,11 +147,13 @@ export async function resetUserPassword(
   }
 
   try {
-    await prisma.user.update({
+    const updated = await prisma.user.update({
       where: { id: userId },
       data: { passwordHash: hashPassword(password) },
+      select: { email: true, name: true },
     });
 
+    await logAudit({ user: auth.user, action: "user.password_reset", entityType: "User", entityId: userId, details: `${updated.name} (${updated.email})` });
     return { success: true, message: "Password reset." };
   } catch {
     return { success: false, message: "Could not reset the password." };
@@ -160,8 +169,9 @@ export async function deleteUser(userId: string): Promise<UserActionResult> {
   }
 
   try {
-    await prisma.user.delete({ where: { id: userId } });
+    const deleted = await prisma.user.delete({ where: { id: userId }, select: { email: true, name: true } });
 
+    await logAudit({ user: auth.user, action: "user.deleted", entityType: "User", entityId: userId, details: `${deleted.name} (${deleted.email})` });
     revalidatePath("/users");
     return { success: true, message: "User deleted." };
   } catch {

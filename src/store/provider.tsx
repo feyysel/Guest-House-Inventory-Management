@@ -11,10 +11,12 @@ export default function StoreProvider({
   children,
   user = null,
   guesthouseName = DEFAULT_GUESTHOUSE_NAME,
+  logoUrl = "/guesthouse-logo.jpg",
 }: {
   children: ReactNode;
   user?: SessionUser | null;
   guesthouseName?: string;
+  logoUrl?: string;
 }) {
   const [store] = useState(() =>
     makeStore({
@@ -24,6 +26,7 @@ export default function StoreProvider({
       ui: {
         ...initialUiState,
         guesthouseName,
+        logoUrl: logoUrl || "/guesthouse-logo.jpg",
       },
     })
   );

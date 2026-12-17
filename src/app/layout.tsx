@@ -49,7 +49,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
       </head>
       <body className="min-h-full flex flex-col">
-        <StoreProvider user={user} guesthouseName={settings.guesthouseName}>
+        <StoreProvider
+          user={user}
+          guesthouseName={settings.guesthouseName}
+          logoUrl={settings.logoUrl || "/guesthouse-logo.jpg"}
+        >
           <BootstrapProvider>
             <AppShell>{children}</AppShell>
           </BootstrapProvider>

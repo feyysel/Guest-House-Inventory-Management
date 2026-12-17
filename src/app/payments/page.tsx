@@ -131,12 +131,20 @@ const monthlyRevenue = Object.values(
           </p>
         </div>
 
-        <Link
-          href="/payments/new"
-          className="rounded-lg bg-blue-600 px-4 py-2 text-center font-medium text-white hover:bg-blue-700"
-        >
-          + Record Payment
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <a
+            href="/api/exports/payments"
+            className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-center text-sm font-medium text-gray-700 hover:border-blue-300"
+          >
+            Export CSV
+          </a>
+          <Link
+            href="/payments/new"
+            className="rounded-lg bg-blue-600 px-4 py-2 text-center font-medium text-white hover:bg-blue-700"
+          >
+            + Record Payment
+          </Link>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-5">

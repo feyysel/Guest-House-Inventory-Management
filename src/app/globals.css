@@ -2533,3 +2533,38 @@ a.property-selector:hover {
   height: 100%;
   object-fit: cover;
 }
+
+/* ===== Print (receipt / exports) ===== */
+@media print {
+  body {
+    background: white !important;
+  }
+  body::before,
+  body::after,
+  .sidebar,
+  .topbar,
+  .mobile-overlay,
+  .login-ambient {
+    display: none !important;
+  }
+  .main-area {
+    margin-left: 0 !important;
+  }
+  .page-content {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .panel,
+  .main-area .bg-white,
+  .main-area .rounded-xl.border.bg-white {
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  button,
+  a[href="/api/exports/payments"],
+  a[href="/api/exports/expenses"],
+  a[href="/api/exports/reservations"] {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

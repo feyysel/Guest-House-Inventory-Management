@@ -143,6 +143,7 @@ model GuestHouseSettings {
   email          String?
   phone          String?
   address        String?
+  logoUrl        String?
   checkInTime    String   @default("12:00")
   checkOutTime   String   @default("11:00")
   currency       String   @default("ETB")
@@ -162,4 +163,19 @@ model Expense {
 
   @@index([incurredOn])
   @@index([category])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  userName   String?
+  action     String
+  entityType String
+  entityId   String?
+  details    String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+  @@index([userId])
 }

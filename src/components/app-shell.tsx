@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -15,8 +14,10 @@ import {
   Menu,
   LogOut,
   Receipt,
+  ScrollText,
   Settings,
   ShieldCheck,
+  KeyRound,
   Users,
   X,
 } from "lucide-react";
@@ -39,6 +40,7 @@ const iconByHref: Record<string, typeof LayoutDashboard> = {
   "/expenses": Receipt,
   "/reports": ClipboardList,
   "/users": ShieldCheck,
+  "/audit-log": ScrollText,
   "/settings": Settings,
 };
 
@@ -55,11 +57,15 @@ export default function AppShell({
   const guesthouseName = useAppSelector(
     (state) => state.ui.guesthouseName
   );
+  const logoUrl = useAppSelector((state) => state.ui.logoUrl);
   const pendingReservations = useAppSelector(
     (state) => state.ui.pendingReservations
   );
 
-  const isAuthPage = pathname === "/login" || pathname === "/unauthorized";
+  const isAuthPage =
+    pathname === "/login" ||
+    pathname === "/unauthorized" ||
+    pathname === "/setup";
 
   if (isAuthPage) {
     return <>{children}</>;
@@ -80,13 +86,10 @@ export default function AppShell({
         <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
           <div className="brand">
             <div className="brand-icon">
-              <Image
-                src="/guesthouse-logo.jpg"
+              <img
+                src={logoUrl || "/guesthouse-logo.jpg"}
                 alt={`${guesthouseName} logo`}
-                width={44}
-                height={44}
                 className="brand-logo-img"
-                priority
               />
             </div>
             <div className="brand-copy">
@@ -179,14 +182,11 @@ export default function AppShell({
       <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
         <div className="brand">
           <div className="brand-icon">
-            <Image
-              src="/guesthouse-logo.jpg"
-              alt={`${guesthouseName} logo`}
-              width={44}
-              height={44}
-              className="brand-logo-img"
-              priority
-            />
+              <img
+                src={logoUrl || "/guesthouse-logo.jpg"}
+                alt={`${guesthouseName} logo`}
+                className="brand-logo-img"
+              />
           </div>
           <div className="brand-copy">
             <strong>{guesthouseName}</strong>
@@ -256,6 +256,15 @@ export default function AppShell({
               <strong>{user.name}</strong>
               <span>{roleLabels[user.role]}</span>
             </div>
+            <Link
+              href="/account/password"
+              className="icon-button"
+              title="Change password"
+              aria-label="Change password"
+              onNavigate={closeSidebar}
+            >
+              <KeyRound size={18} />
+            </Link>
             <form
               action={signOut}
               onSubmit={(event) => {

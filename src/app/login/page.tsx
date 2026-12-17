@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import LoginForm, { type DemoAccount } from "./login-form";
+import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import { getGuesthouseSettings } from "@/lib/settings";
 
@@ -27,18 +28,24 @@ const developmentDemoAccounts: DemoAccount[] = [
 ];
 
 export default async function LoginPage() {
-  const [session, settings] = await Promise.all([
+  const [session, settings, userCount] = await Promise.all([
     getSession(),
     getGuesthouseSettings(),
+    prisma.user.count(),
   ]);
 
   if (session) {
     redirect("/");
   }
 
+  if (userCount === 0) {
+    redirect("/setup");
+  }
+
   return (
     <LoginForm
       guesthouseName={settings.guesthouseName}
+      logoUrl={settings.logoUrl || "/guesthouse-logo.jpg"}
       demoAccounts={
         process.env.NODE_ENV === "production"
           ? undefined

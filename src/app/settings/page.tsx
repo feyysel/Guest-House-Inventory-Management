@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { useAppDispatch } from "@/store";
-import { setGuesthouseName } from "@/store";
+import { setGuesthouseName, setLogoUrl } from "@/store";
 import {
   Building2,
   Save,
@@ -19,6 +19,7 @@ type SettingsForm = {
   email: string;
   phone: string;
   address: string;
+  logoUrl: string;
   checkInTime: string;
   checkOutTime: string;
   currency: string;
@@ -29,6 +30,7 @@ const defaults: SettingsForm = {
   email: "",
   phone: "",
   address: "",
+  logoUrl: "",
   checkInTime: "12:00",
   checkOutTime: "11:00",
   currency: "ETB",
@@ -57,12 +59,14 @@ export default function SettingsPage() {
           email: data.email ?? "",
           phone: data.phone ?? "",
           address: data.address ?? "",
+          logoUrl: data.logoUrl ?? "",
           checkInTime: data.checkInTime ?? defaults.checkInTime,
           checkOutTime: data.checkOutTime ?? defaults.checkOutTime,
           currency: data.currency ?? defaults.currency,
         });
 
         dispatch(setGuesthouseName(data.guesthouseName ?? defaults.guesthouseName));
+        dispatch(setLogoUrl(data.logoUrl ?? "/guesthouse-logo.jpg"));
       } catch (err) {
         setError(
           err instanceof Error ? err.message : "Failed to load settings.",
@@ -108,12 +112,14 @@ export default function SettingsPage() {
         email: data.email ?? "",
         phone: data.phone ?? "",
         address: data.address ?? "",
+        logoUrl: data.logoUrl ?? "",
         checkInTime: data.checkInTime ?? defaults.checkInTime,
         checkOutTime: data.checkOutTime ?? defaults.checkOutTime,
-          currency: data.currency ?? defaults.currency,
-        });
+        currency: data.currency ?? defaults.currency,
+      });
 
         dispatch(setGuesthouseName(data.guesthouseName ?? defaults.guesthouseName));
+        dispatch(setLogoUrl(data.logoUrl ?? "/guesthouse-logo.jpg"));
         setSaved(true);
     } catch (err) {
       setError(
@@ -209,6 +215,19 @@ export default function SettingsPage() {
                   className={inputClass}
                 />
               </label>
+
+              <label className="block text-sm font-medium text-gray-700 sm:col-span-2">
+                Logo URL (optional)
+                <input
+                  value={form.logoUrl}
+                  onChange={(e) => updateField("logoUrl", e.target.value)}
+                  placeholder="https://... or /guesthouse-logo.jpg"
+                  className={inputClass}
+                />
+                <span className="mt-2 block text-xs font-normal text-gray-500">
+                  Use a full image URL, or place a file in <code>public/</code> and enter its path (e.g. <code>/guesthouse-logo.jpg</code>).
+                </span>
+              </label>
             </div>
           </section>
 
@@ -264,16 +283,26 @@ export default function SettingsPage() {
             </div>
 
             <label className="block max-w-md text-sm font-medium text-gray-700">
-              Currency
-              <select
+              Currency code
+              <input
+                list="currency-options"
                 value={form.currency}
-                onChange={(e) => updateField("currency", e.target.value)}
-                className={`${inputClass} bg-white`}
-              >
-                <option value="ETB">ETB — Ethiopian Birr</option>
-                <option value="USD">USD — US Dollar</option>
-                <option value="EUR">EUR — Euro</option>
-              </select>
+                onChange={(e) => updateField("currency", e.target.value.toUpperCase())}
+                placeholder="ETB"
+                maxLength={3}
+                className={inputClass}
+              />
+              <datalist id="currency-options">
+                <option value="ETB" />
+                <option value="USD" />
+                <option value="EUR" />
+                <option value="GBP" />
+                <option value="KES" />
+                <option value="AED" />
+              </datalist>
+              <span className="mt-2 block text-xs font-normal text-gray-500">
+                Use a 3-letter currency code (e.g. ETB, USD, EUR).
+              </span>
             </label>
           </section>
 

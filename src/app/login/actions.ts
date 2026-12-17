@@ -8,6 +8,7 @@ import {
   setSessionCookie,
   type SessionUser,
 } from "@/lib/session";
+import { checkRateLimit, clearRateLimit } from "@/lib/rate-limit";
 
 export type LoginResult = { error?: string; user?: SessionUser };
 
@@ -19,6 +20,14 @@ export async function signIn(
 
   if (!normalizedEmail || !password) {
     return { error: "Enter your email and password." };
+  }
+
+  const rateKey = `login:${normalizedEmail}`;
+  const limit = checkRateLimit(rateKey, 10, 15 * 60 * 1000);
+  if (!limit.ok) {
+    return {
+      error: `Too many sign-in attempts. Please try again in about ${Math.ceil(limit.retryAfterSeconds / 60)} minute(s).`,
+    };
   }
 
   const user = await prisma.user.findUnique({
@@ -37,6 +46,7 @@ export async function signIn(
   };
 
   await setSessionCookie(sessionUser);
+  clearRateLimit(rateKey);
 
   return { user: sessionUser };
 }

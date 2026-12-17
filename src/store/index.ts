@@ -55,6 +55,7 @@ const authSlice = createSlice({
 export const initialUiState = {
   sidebarOpen: false,
   guesthouseName: DEFAULT_GUESTHOUSE_NAME,
+  logoUrl: "/guesthouse-logo.jpg",
   pendingReservations: 0,
   reservationFormOpen: false,
   reservationSearch: "",
@@ -71,6 +72,9 @@ const uiSlice = createSlice({
     },
     setGuesthouseName(state, action: { payload: string }) {
       state.guesthouseName = action.payload;
+    },
+    setLogoUrl(state, action: { payload: string }) {
+      state.logoUrl = action.payload || "/guesthouse-logo.jpg";
     },
     setPendingReservations(state, action: { payload: number }) {
       state.pendingReservations = action.payload;
@@ -113,6 +117,7 @@ export const { setUser } = authSlice.actions;
 export const {
   setSidebarOpen,
   setGuesthouseName,
+  setLogoUrl,
   setPendingReservations,
   setReservationFormOpen,
   setReservationSearch,

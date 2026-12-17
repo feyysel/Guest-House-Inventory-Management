@@ -52,3 +52,8 @@ export type GuestHouseSettings = Prisma.GuestHouseSettingsModel
  * 
  */
 export type Expense = Prisma.ExpenseModel
+/**
+ * Model AuditLog
+ * 
+ */
+export type AuditLog = Prisma.AuditLogModel

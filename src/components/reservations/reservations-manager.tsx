@@ -393,16 +393,24 @@ function handleStatusUpdate(
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setMessage("");
-              setShowForm(!showForm);
-            }}
-            className="rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800"
-          >
-            {showForm ? "Close form" : "+ New reservation"}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <a
+              href="/api/exports/reservations"
+              className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-teal-300"
+            >
+              Export CSV
+            </a>
+            <button
+              type="button"
+              onClick={() => {
+                setMessage("");
+                setShowForm(!showForm);
+              }}
+              className="rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800"
+            >
+              {showForm ? "Close form" : "+ New reservation"}
+            </button>
+          </div>
         </header>
 
         {message && (

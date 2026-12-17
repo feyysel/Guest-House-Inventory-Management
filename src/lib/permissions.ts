@@ -26,7 +26,8 @@ export type Permission =
   | "users:view"
   | "users:create"
   | "users:update"
-  | "users:delete";
+  | "users:delete"
+  | "audit:view";
 
 export const permissionLabels: Record<Permission, string> = {
   "dashboard:view": "View dashboard",
@@ -55,6 +56,7 @@ export const permissionLabels: Record<Permission, string> = {
   "users:create": "Add users",
   "users:update": "Edit users",
   "users:delete": "Delete users",
+  "audit:view": "View audit log",
 };
 
 export const roleLabels: Record<UserRole, string> = {
@@ -104,6 +106,7 @@ const adminPermissions: Permission[] = [
   "users:create",
   "users:update",
   "users:delete",
+  "audit:view",
 ];
 
 export const rolePermissions: Record<UserRole, Permission[]> = {
@@ -135,6 +138,7 @@ export const navigation: NavItem[] = [
   { label: "Expenses", href: "/expenses", permission: "expenses:view" },
   { label: "Reports", href: "/reports", permission: "reports:view" },
   { label: "Users", href: "/users", permission: "users:view" },
+  { label: "Audit Log", href: "/audit-log", permission: "audit:view" },
 ];
 
 export const settingsNavItem: NavItem = {

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { authorize } from "@/lib/session";
+import { logAudit } from "@/lib/audit";
 
 export type ExpenseInput = {
   title: string;
@@ -62,13 +63,20 @@ function revalidate() {
 
 export async function createExpense(input: ExpenseInput): Promise<ExpenseActionResult> {
   const auth = await authorize("expenses:create");
-  if (auth.error) return { success: false, message: auth.error };
+  if (auth.error || !auth.user) return { success: false, message: auth.error ?? "Unauthorized." };
 
   const normalized = normalize(input);
   if (!normalized.ok) return { success: false, message: normalized.error };
 
   try {
-    await prisma.expense.create({ data: normalized.data });
+    const expense = await prisma.expense.create({ data: normalized.data });
+    await logAudit({
+      user: auth.user,
+      action: "expense.created",
+      entityType: "Expense",
+      entityId: expense.id,
+      details: `${expense.title} (${expense.amount.toString()})`,
+    });
     revalidate();
     return { success: true, message: "Expense added successfully." };
   } catch (error) {
@@ -79,13 +87,20 @@ export async function createExpense(input: ExpenseInput): Promise<ExpenseActionR
 
 export async function updateExpense(id: string, input: ExpenseInput): Promise<ExpenseActionResult> {
   const auth = await authorize("expenses:update");
-  if (auth.error) return { success: false, message: auth.error };
+  if (auth.error || !auth.user) return { success: false, message: auth.error ?? "Unauthorized." };
 
   const normalized = normalize(input);
   if (!normalized.ok) return { success: false, message: normalized.error };
 
   try {
-    await prisma.expense.update({ where: { id }, data: normalized.data });
+    const expense = await prisma.expense.update({ where: { id }, data: normalized.data });
+    await logAudit({
+      user: auth.user,
+      action: "expense.updated",
+      entityType: "Expense",
+      entityId: expense.id,
+      details: `${expense.title} (${expense.amount.toString()})`,
+    });
     revalidate();
     return { success: true, message: "Expense updated successfully." };
   } catch (error) {
@@ -96,10 +111,18 @@ export async function updateExpense(id: string, input: ExpenseInput): Promise<Ex
 
 export async function deleteExpense(id: string): Promise<ExpenseActionResult> {
   const auth = await authorize("expenses:delete");
-  if (auth.error) return { success: false, message: auth.error };
+  if (auth.error || !auth.user) return { success: false, message: auth.error ?? "Unauthorized." };
 
   try {
+    const existing = await prisma.expense.findUnique({ where: { id }, select: { title: true, amount: true } });
     await prisma.expense.delete({ where: { id } });
+    await logAudit({
+      user: auth.user,
+      action: "expense.deleted",
+      entityType: "Expense",
+      entityId: id,
+      details: existing ? `${existing.title} (${existing.amount.toString()})` : id,
+    });
     revalidate();
     return { success: true, message: "Expense deleted." };
   } catch (error) {

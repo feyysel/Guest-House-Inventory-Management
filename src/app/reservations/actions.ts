@@ -12,6 +12,7 @@ import { prisma } from "@/lib/db";
 import { calculateStayBilling } from "@/lib/reservation-billing";
 import { CACHE_KEYS, invalidateCache } from "@/lib/redis-cache";
 import { authorize } from "@/lib/session";
+import { logAudit } from "@/lib/audit";
 
 export type ReservationInput = {
   firstName: string;
@@ -70,7 +71,7 @@ export async function createReservation(
   input: ReservationInput
 ): Promise<ReservationActionResult> {
   const auth = await authorize("reservations:create");
-  if (auth.error) return { success: false, message: auth.error };
+  if (auth.error || !auth.user) return { success: false, message: auth.error ?? "Unauthorized." };
 
   try {
     const firstName = input.firstName.trim();
@@ -301,6 +302,14 @@ export async function createReservation(
       );
     }
 
+    await logAudit({
+      user: auth.user,
+      action: "reservation.created",
+      entityType: "Reservation",
+      entityId: reservation.bookingCode,
+      details: `Booking ${reservation.bookingCode} created`,
+    });
+
     return {
       success: true,
       message: openEnded
@@ -389,7 +398,7 @@ export async function updateReservationStatus(
   nextStatus: ReservationStatus
 ): Promise<ReservationActionResult> {
   const auth = await authorize("reservations:update");
-  if (auth.error) return { success: false, message: auth.error };
+  if (auth.error || !auth.user) return { success: false, message: auth.error ?? "Unauthorized." };
 
   const allowedTransitions: Record<string, string[]> = {
     PENDING: ["CONFIRMED", "CANCELLED", "NO_SHOW"],
@@ -584,6 +593,14 @@ export async function updateReservationStatus(
       result.extraNights > 0
         ? ` Extra ${result.extraNights} night${result.extraNights === 1 ? "" : "s"} charged: ETB ${result.extraCharge.toFixed(2)}.`
         : "";
+
+    await logAudit({
+      user: auth.user,
+      action: "reservation.status_updated",
+      entityType: "Reservation",
+      entityId: reservationId,
+      details: `Status changed to ${nextStatus}${extraMessage ? `.${extraMessage}` : ""}`,
+    });
 
     return {
       success: true,
