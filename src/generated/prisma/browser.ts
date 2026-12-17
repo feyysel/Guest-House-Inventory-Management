@@ -47,3 +47,8 @@ export type Payment = Prisma.PaymentModel
  * 
  */
 export type GuestHouseSettings = Prisma.GuestHouseSettingsModel
+/**
+ * Model Expense
+ * 
+ */
+export type Expense = Prisma.ExpenseModel

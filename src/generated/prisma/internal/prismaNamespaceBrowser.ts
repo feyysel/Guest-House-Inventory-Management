@@ -56,7 +56,8 @@ export const ModelName = {
   Guest: 'Guest',
   Reservation: 'Reservation',
   Payment: 'Payment',
-  GuestHouseSettings: 'GuestHouseSettings'
+  GuestHouseSettings: 'GuestHouseSettings',
+  Expense: 'Expense'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -170,6 +171,20 @@ export const GuestHouseSettingsScalarFieldEnum = {
 } as const
 
 export type GuestHouseSettingsScalarFieldEnum = (typeof GuestHouseSettingsScalarFieldEnum)[keyof typeof GuestHouseSettingsScalarFieldEnum]
+
+
+export const ExpenseScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  category: 'category',
+  amount: 'amount',
+  incurredOn: 'incurredOn',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExpenseScalarFieldEnum = (typeof ExpenseScalarFieldEnum)[keyof typeof ExpenseScalarFieldEnum]
 
 
 export const SortOrder = {

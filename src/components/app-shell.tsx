@@ -14,6 +14,7 @@ import {
   BedDouble,
   Menu,
   LogOut,
+  Receipt,
   Settings,
   ShieldCheck,
   Users,
@@ -35,6 +36,7 @@ const iconByHref: Record<string, typeof LayoutDashboard> = {
   "/reservations": CalendarCheck,
   "/guests": Users,
   "/payments": CircleDollarSign,
+  "/expenses": Receipt,
   "/reports": ClipboardList,
   "/users": ShieldCheck,
   "/settings": Settings,
@@ -254,7 +256,14 @@ export default function AppShell({
               <strong>{user.name}</strong>
               <span>{roleLabels[user.role]}</span>
             </div>
-            <form action={signOut}>
+            <form
+              action={signOut}
+              onSubmit={(event) => {
+                if (!window.confirm("Are you sure you want to sign out?")) {
+                  event.preventDefault();
+                }
+              }}
+            >
               <button
                 type="submit"
                 className="icon-button"

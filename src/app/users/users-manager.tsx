@@ -230,11 +230,18 @@ export default function UsersManager({
                         <select
                           value={user.role}
                           disabled={isSelf || isPending}
-                          onChange={(event) =>
-                            runAction(() =>
-                              updateUserRole(user.id, event.target.value)
-                            )
-                          }
+                          onChange={(event) => {
+                            const nextRole = event.target.value as UserRole;
+                            if (
+                              !window.confirm(
+                                `Change ${user.name}'s role to ${roleLabels[nextRole]}?`
+                              )
+                            ) {
+                              event.target.value = user.role;
+                              return;
+                            }
+                            runAction(() => updateUserRole(user.id, nextRole));
+                          }}
                           className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-teal-600 disabled:opacity-50"
                         >
                           {roles.map((item) => (
@@ -260,11 +267,19 @@ export default function UsersManager({
                           <button
                             type="button"
                             disabled={isSelf || isPending}
-                            onClick={() =>
+                            onClick={() => {
+                              const actionLabel = user.active ? "deactivate" : "activate";
+                              if (
+                                !window.confirm(
+                                  `Are you sure you want to ${actionLabel} ${user.name}'s account?`
+                                )
+                              ) {
+                                return;
+                              }
                               runAction(() =>
                                 setUserActive(user.id, !user.active)
-                              )
-                            }
+                              );
+                            }}
                             className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                           >
                             {user.active ? "Deactivate" : "Activate"}
@@ -278,11 +293,19 @@ export default function UsersManager({
                                 `New password for ${user.name} (at least 8 characters):`
                               );
 
-                              if (nextPassword) {
-                                runAction(() =>
-                                  resetUserPassword(user.id, nextPassword)
-                                );
+                              if (!nextPassword) return;
+
+                              if (
+                                !window.confirm(
+                                  `Reset password for ${user.name}? They will need the new password to sign in.`
+                                )
+                              ) {
+                                return;
                               }
+
+                              runAction(() =>
+                                resetUserPassword(user.id, nextPassword)
+                              );
                             }}
                             className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                           >

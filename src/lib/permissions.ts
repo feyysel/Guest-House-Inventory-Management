@@ -16,6 +16,10 @@ export type Permission =
   | "payments:view"
   | "payments:create"
   | "payments:update"
+  | "expenses:view"
+  | "expenses:create"
+  | "expenses:update"
+  | "expenses:delete"
   | "reports:view"
   | "settings:view"
   | "settings:update"
@@ -40,6 +44,10 @@ export const permissionLabels: Record<Permission, string> = {
   "payments:view": "View payments",
   "payments:create": "Record payments",
   "payments:update": "Change payment status",
+  "expenses:view": "View expenses",
+  "expenses:create": "Add expenses",
+  "expenses:update": "Edit expenses",
+  "expenses:delete": "Delete expenses",
   "reports:view": "View reports",
   "settings:view": "View settings",
   "settings:update": "Edit settings",
@@ -79,6 +87,9 @@ const receptionistPermissions: Permission[] = [
 const managerPermissions: Permission[] = [
   ...receptionistPermissions,
   "payments:update",
+  "expenses:view",
+  "expenses:create",
+  "expenses:update",
   "reports:view",
   "settings:view",
   "settings:update",
@@ -86,6 +97,7 @@ const managerPermissions: Permission[] = [
 
 const adminPermissions: Permission[] = [
   ...managerPermissions,
+  "expenses:delete",
   "rooms:delete",
   "guests:delete",
   "users:view",
@@ -120,6 +132,7 @@ export const navigation: NavItem[] = [
   },
   { label: "Guests", href: "/guests", permission: "guests:view" },
   { label: "Payments", href: "/payments", permission: "payments:view" },
+  { label: "Expenses", href: "/expenses", permission: "expenses:view" },
   { label: "Reports", href: "/reports", permission: "reports:view" },
   { label: "Users", href: "/users", permission: "users:view" },
 ];

@@ -346,6 +346,19 @@ function handleStatusUpdate(
   reservationId: string,
   nextStatus: ReservationStatus
 ) {
+  const confirmations: Partial<Record<ReservationStatus, string>> = {
+    CONFIRMED: "Confirm this reservation?",
+    CHECKED_IN: "Check this guest in? This will mark the room as occupied.",
+    CHECKED_OUT: "Check this guest out? This will finalize the stay and free the room.",
+    CANCELLED: "Cancel this reservation? This action can't be undone.",
+    NO_SHOW: "Mark this reservation as no-show? This action can't be undone.",
+  };
+
+  const confirmMessage = confirmations[nextStatus];
+  if (confirmMessage && !window.confirm(confirmMessage)) {
+    return;
+  }
+
   setMessage("");
 
   startTransition(async () => {
