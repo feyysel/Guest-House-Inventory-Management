@@ -476,7 +476,12 @@ export default function DashboardClient({
                     {stats.occupied} of {stats.total} rooms occupied
                   </span>
                 </div>
-                <div className="occupancy-ring">
+                <div
+                  className="occupancy-ring"
+                  style={{
+                    background: `conic-gradient(#5a8bff 0% ${occupancyPercent}%, color-mix(in srgb, var(--border-subtle) 70%, transparent) ${occupancyPercent}% 100%)`,
+                  }}
+                >
                   <span>{occupancyPercent}%</span>
                 </div>
               </div>

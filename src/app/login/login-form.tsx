@@ -1,12 +1,12 @@
-"use client";
+﻿"use client";
 
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Building2, ShieldCheck } from "lucide-react";
+import { Building2, ShieldCheck, Sparkles, ArrowRight, Moon, Sun } from "lucide-react";
 import type { UserRole } from "@/generated/prisma/client";
 import { roleLabels } from "@/lib/permissions";
-import ThemeToggle from "@/components/theme-toggle";
-import { setPendingReservations, setUser, useAppDispatch } from "@/store";
+import { applyTheme, type ThemeMode } from "@/lib/theme";
+import { setPendingReservations, setTheme, setUser, useAppDispatch, useAppSelector } from "@/store";
 import { signIn } from "./actions";
 
 export type DemoAccount = {
@@ -18,11 +18,9 @@ export type DemoAccount = {
 
 function inferRoleFromEmail(value: string): UserRole {
   const prefix = value.split("@")[0]?.toLowerCase() ?? "";
-
   if (prefix.startsWith("admin")) return "ADMIN";
   if (prefix.startsWith("manager")) return "MANAGER";
   if (prefix.startsWith("reception")) return "RECEPTIONIST";
-
   return "ADMIN";
 }
 
@@ -35,11 +33,18 @@ export default function LoginForm({
 }) {
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const theme = useAppSelector((state) => state.ui.theme);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [selectedRole, setSelectedRole] = useState<UserRole>("ADMIN");
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
+
+  function toggleTheme() {
+    const next: ThemeMode = theme === "dark" ? "light" : "dark";
+    applyTheme(next);
+    dispatch(setTheme(next));
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -64,64 +69,95 @@ export default function LoginForm({
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 p-5">
-      <div className="w-full max-w-4xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-        <div className="grid lg:grid-cols-2">
-          <div className="bg-teal-800 p-8 text-white sm:p-10">
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-700">
-                <Building2 size={22} />
+    <main className="login-page">
+      <div className="login-ambient login-ambient-a" />
+      <div className="login-ambient login-ambient-b" />
+
+      <div className="login-shell">
+        <div className="login-card">
+          <div className="login-hero">
+            <div className="login-hero-top">
+              <div className="login-brand">
+                <div className="login-brand-icon">
+                  <Building2 size={22} />
+                </div>
+                <div className="login-brand-copy">
+                  <p className="login-brand-name">{guesthouseName}</p>
+                  <p className="login-brand-role">{roleLabels[selectedRole]}</p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="login-theme-toggle"
+                onClick={toggleTheme}
+                aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                title={theme === "dark" ? "Light mode" : "Dark mode"}
+              >
+                {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+              </button>
+            </div>
+
+            <div className="login-hero-body">
+              <div className="login-eyebrow">
+                <Sparkles size={13} />
+                <span>GUESTHOUSE MANAGEMENT</span>
+              </div>
+              <h1>
+                Welcome back
+                <span className="login-hero-accent">.</span>
+              </h1>
+              <p className="login-hero-text">
+                Sign in to manage rooms, reservations, guests, and payments from one
+                beautiful workspace.
+              </p>
+            </div>
+
+            <div className="login-feature-card">
+              <div className="login-feature-icon">
+                <ShieldCheck size={18} />
               </div>
               <div>
-                <p className="text-lg font-bold">{guesthouseName}</p>
-                <p className="text-xs text-teal-200">
-                  {roleLabels[selectedRole].toUpperCase()}
+                <p className="login-feature-title">Secure, role-based access</p>
+                <p className="login-feature-text">
+                  Each account sees only the tools and actions allowed for its role.
+                  {demoAccounts.length > 0 ? " Try a demo account to explore." : ""}
                 </p>
-              </div>
-              <div className="ml-auto">
-                <ThemeToggle />
               </div>
             </div>
 
-            <h1 className="mt-12 text-3xl font-bold sm:text-4xl">
-              Welcome back.
-            </h1>
-            <p className="mt-3 text-sm text-teal-100">
-              Sign in to manage rooms, reservations, guests, and payments.
-            </p>
-
-            <div className="mt-10 rounded-2xl bg-teal-900/40 p-5">
-              <div className="flex items-center gap-2 text-sm font-semibold">
-                <ShieldCheck size={18} />
-                Role-based access
+            <div className="login-hero-stats">
+              <div className="login-hero-stat">
+                <strong>Fast</strong>
+                <span>Daily operations</span>
               </div>
-              <p className="mt-2 text-xs leading-5 text-teal-100">
-                Each account sees only the menu and actions allowed for its
-                role.
-                {demoAccounts.length > 0 &&
-                  " Pick a demo account below to try each access level."}
-              </p>
+              <div className="login-hero-stat">
+                <strong>Clear</strong>
+                <span>Live insights</span>
+              </div>
+              <div className="login-hero-stat">
+                <strong>Secure</strong>
+                <span>Team access</span>
+              </div>
             </div>
           </div>
 
-          <div className="p-8 sm:p-10">
-            <h2 className="text-xl font-bold text-slate-900">Sign in</h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Use your staff email and password.
-            </p>
+          <div className="login-form-panel">
+            <div className="login-form-header">
+              <p className="login-form-kicker">Sign in</p>
+              <h2>Access your workspace</h2>
+              <p className="login-form-sub">Use your staff email and password to continue.</p>
+            </div>
 
             {error && (
-              <div
-                role="alert"
-                className="mt-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
-              >
+              <div role="alert" className="login-error">
                 {error}
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-              <label className="block text-sm font-medium text-slate-700">
-                Email
+            <form onSubmit={handleSubmit} className="login-form">
+              <label className="login-label">
+                <span>Email address</span>
                 <input
                   type="email"
                   required
@@ -131,39 +167,34 @@ export default function LoginForm({
                     setEmail(event.target.value);
                     setSelectedRole(inferRoleFromEmail(event.target.value));
                   }}
-                  className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 font-normal outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                  className="login-input"
                   placeholder="you@havenstay.test"
                 />
               </label>
 
-              <label className="block text-sm font-medium text-slate-700">
-                Password
+              <label className="login-label">
+                <span>Password</span>
                 <input
                   type="password"
                   required
                   autoComplete="current-password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
-                  className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 font-normal outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
-                  placeholder="Your password"
+                  className="login-input"
+                  placeholder="Enter your password"
                 />
               </label>
 
-              <button
-                type="submit"
-                disabled={isPending}
-                className="w-full rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {isPending ? "Signing in..." : "Sign in"}
+              <button type="submit" disabled={isPending} className="login-submit">
+                <span>{isPending ? "Signing in..." : "Sign in"}</span>
+                {!isPending && <ArrowRight size={18} />}
               </button>
             </form>
 
             {demoAccounts.length > 0 && (
-              <div className="mt-8 border-t border-slate-100 pt-6">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Demo accounts
-                </p>
-                <div className="mt-3 space-y-2">
+              <div className="login-demo">
+                <p className="login-demo-title">Demo accounts</p>
+                <div className="login-demo-list">
                   {demoAccounts.map((account) => (
                     <button
                       key={account.email}
@@ -174,24 +205,20 @@ export default function LoginForm({
                         setSelectedRole(account.role);
                         setError("");
                       }}
-                      className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 px-4 py-3 text-left transition hover:border-teal-300 hover:bg-teal-50"
+                      className="login-demo-item"
                     >
-                      <span>
-                        <span className="block text-sm font-semibold text-slate-800">
-                          {roleLabels[account.role]}
-                        </span>
-                        <span className="block text-xs text-slate-500">
-                          {account.access}
-                        </span>
+                      <span className="login-demo-item-main">
+                        <span className="login-demo-role">{roleLabels[account.role]}</span>
+                        <span className="login-demo-access">{account.access}</span>
                       </span>
-                      <span className="shrink-0 font-mono text-[11px] text-slate-500">
-                        {account.password}
-                      </span>
+                      <span className="login-demo-pass">{account.password}</span>
                     </button>
                   ))}
                 </div>
               </div>
             )}
+
+            <p className="login-footnote">Protected access for authorized staff only.</p>
           </div>
         </div>
       </div>
