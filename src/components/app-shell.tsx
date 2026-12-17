@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -77,7 +78,14 @@ export default function AppShell({
         <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
           <div className="brand">
             <div className="brand-icon">
-              <Building2 size={23} />
+              <Image
+                src="/guesthouse-logo.jpg"
+                alt={`${guesthouseName} logo`}
+                width={44}
+                height={44}
+                className="brand-logo-img"
+                priority
+              />
             </div>
             <div className="brand-copy">
               <strong>{guesthouseName}</strong>
@@ -169,7 +177,14 @@ export default function AppShell({
       <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
         <div className="brand">
           <div className="brand-icon">
-            <Building2 size={23} />
+            <Image
+              src="/guesthouse-logo.jpg"
+              alt={`${guesthouseName} logo`}
+              width={44}
+              height={44}
+              className="brand-logo-img"
+              priority
+            />
           </div>
           <div className="brand-copy">
             <strong>{guesthouseName}</strong>

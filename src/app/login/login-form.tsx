@@ -1,8 +1,9 @@
 ﻿"use client";
 
+import Image from "next/image";
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Building2, ShieldCheck, Sparkles, ArrowRight, Moon, Sun } from "lucide-react";
+import { ShieldCheck, Sparkles, ArrowRight, Moon, Sun } from "lucide-react";
 import type { UserRole } from "@/generated/prisma/client";
 import { roleLabels } from "@/lib/permissions";
 import { applyTheme, type ThemeMode } from "@/lib/theme";
@@ -79,7 +80,14 @@ export default function LoginForm({
             <div className="login-hero-top">
               <div className="login-brand">
                 <div className="login-brand-icon">
-                  <Building2 size={22} />
+                  <Image
+                    src="/guesthouse-logo.jpg"
+                    alt={`${guesthouseName} logo`}
+                    width={48}
+                    height={48}
+                    className="brand-logo-img"
+                    priority
+                  />
                 </div>
                 <div className="login-brand-copy">
                   <p className="login-brand-name">{guesthouseName}</p>

@@ -2510,3 +2510,26 @@ a.property-selector:hover {
     animation-iteration-count: 1 !important;
   }
 }
+.brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  display: block;
+}
+
+.brand-icon {
+  overflow: hidden;
+  padding: 0;
+}
+
+.login-brand-icon {
+  overflow: hidden;
+  padding: 0;
+}
+
+.login-brand-icon .brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
