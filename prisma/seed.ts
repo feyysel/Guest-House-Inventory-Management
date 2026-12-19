@@ -60,9 +60,9 @@ async function seedDemoRooms() {
 async function seedDemoUsers() {
   const users = [
     {
-      name: process.env.SEED_ADMIN_NAME ?? "Alice Admin",
-      email: process.env.SEED_ADMIN_EMAIL ?? "admin@havenstay.test",
-      password: process.env.SEED_ADMIN_PASSWORD ?? "Admin@123",
+      name: process.env.SEED_ADMIN_NAME ?? "Feysel Awel",
+      email: process.env.SEED_ADMIN_EMAIL ?? "feysel@gmail.com",
+      password: process.env.SEED_ADMIN_PASSWORD ?? "12345678",
       role: UserRole.ADMIN,
     },
     {
@@ -80,13 +80,14 @@ async function seedDemoUsers() {
   ];
 
   for (const user of users) {
+    const passwordHash = hashPassword(user.password);
     await prisma.user.upsert({
       where: { email: user.email },
-      update: { name: user.name, role: user.role, active: true },
+      update: { name: user.name, role: user.role, active: true, passwordHash },
       create: {
         name: user.name,
         email: user.email,
-        passwordHash: hashPassword(user.password),
+        passwordHash,
         role: user.role,
       },
     });
