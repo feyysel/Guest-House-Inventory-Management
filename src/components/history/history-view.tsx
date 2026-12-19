@@ -145,6 +145,12 @@ export default function HistoryView({ months }: { months: HistoryMonth[] }) {
   const [activityCategory, setActivityCategory] = useState<ActivityCategory>("all");
   const [activityQuery, setActivityQuery] = useState("");
 
+  // Pagination
+  const [datePage, setDatePage] = useState(1);
+  const [activityPage, setActivityPage] = useState(1);
+  const DATE_PAGE_SIZE = 20;
+  const ACTIVITY_PAGE_SIZE = 10;
+
   const years = useMemo(() => {
     const set = new Set<string>();
     for (const m of months) set.add(m.key.slice(0, 4));
@@ -172,6 +178,36 @@ export default function HistoryView({ months }: { months: HistoryMonth[] }) {
       .filter((m) => m.days.length > 0);
   }, [months, yearFilter, dateQuery]);
 
+  useEffect(() => {
+    setDatePage(1);
+  }, [yearFilter, dateQuery]);
+
+  const totalFilteredDays = filteredMonths.reduce((n, m) => n + m.days.length, 0);
+  const datePageCount = Math.max(1, Math.ceil(totalFilteredDays / DATE_PAGE_SIZE));
+  const safeDatePage = Math.min(datePage, datePageCount);
+
+  const pagedMonths = useMemo(() => {
+    const start = (safeDatePage - 1) * DATE_PAGE_SIZE;
+    const end = start + DATE_PAGE_SIZE;
+    let index = 0;
+    const result: HistoryMonth[] = [];
+    for (const m of filteredMonths) {
+      const slice: HistoryDay[] = [];
+      for (const day of m.days) {
+        if (index >= start && index < end) slice.push(day);
+        index += 1;
+      }
+      if (slice.length > 0) {
+        result.push({
+          ...m,
+          days: slice,
+          activityCount: slice.reduce((n, d) => n + d.activities.length, 0),
+        });
+      }
+    }
+    return result;
+  }, [filteredMonths, safeDatePage]);
+
   // Keep selection valid when date filters change.
   useEffect(() => {
     const visibleDates = new Set(filteredMonths.flatMap((m) => m.days.map((d) => d.date)));
@@ -181,15 +217,15 @@ export default function HistoryView({ months }: { months: HistoryMonth[] }) {
     setSelectedActivityId(null);
   }, [filteredMonths, selectedDate]);
 
-  // Auto-open months that have matches when filtering.
+  // Auto-open months that have matches when filtering/paging.
   useEffect(() => {
-    if (yearFilter === "all" && !dateQuery.trim()) return;
+    if (yearFilter === "all" && !dateQuery.trim() && safeDatePage === 1) return;
     setOpenMonths((prev) => {
       const next = { ...prev };
-      for (const m of filteredMonths) next[m.key] = true;
+      for (const m of pagedMonths) next[m.key] = true;
       return next;
     });
-  }, [filteredMonths, yearFilter, dateQuery]);
+  }, [pagedMonths, yearFilter, dateQuery, safeDatePage]);
 
   const selectedDay = useMemo(() => {
     for (const m of filteredMonths) {
@@ -208,6 +244,17 @@ export default function HistoryView({ months }: { months: HistoryMonth[] }) {
       return categoryOk && matchesActivitySearch(a, q);
     });
   }, [selectedDay, activityCategory, activityQuery]);
+
+  useEffect(() => {
+    setActivityPage(1);
+  }, [selectedDate, activityCategory, activityQuery]);
+
+  const activityPageCount = Math.max(1, Math.ceil(filteredActivities.length / ACTIVITY_PAGE_SIZE));
+  const safeActivityPage = Math.min(activityPage, activityPageCount);
+  const pagedActivities = useMemo(() => {
+    const start = (safeActivityPage - 1) * ACTIVITY_PAGE_SIZE;
+    return filteredActivities.slice(start, start + ACTIVITY_PAGE_SIZE);
+  }, [filteredActivities, safeActivityPage]);
 
   // Clear selected activity if it's filtered out.
   useEffect(() => {
@@ -253,8 +300,6 @@ export default function HistoryView({ months }: { months: HistoryMonth[] }) {
       </section>
     );
   }
-
-  const totalFilteredDays = filteredMonths.reduce((n, m) => n + m.days.length, 0);
 
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
@@ -309,17 +354,17 @@ export default function HistoryView({ months }: { months: HistoryMonth[] }) {
           </div>
 
           <p className="mt-3 text-xs text-gray-500">
-            Showing {totalFilteredDays} date{totalFilteredDays === 1 ? "" : "s"}.
+            Showing {totalFilteredDays === 0 ? 0 : (safeDatePage - 1) * DATE_PAGE_SIZE + 1}-{Math.min(safeDatePage * DATE_PAGE_SIZE, totalFilteredDays)} of {totalFilteredDays} date{totalFilteredDays === 1 ? "" : "s"}.
           </p>
         </div>
 
         <div className="max-h-[70vh] overflow-y-auto p-3">
-          {filteredMonths.length === 0 ? (
+          {pagedMonths.length === 0 ? (
             <div className="px-3 py-8 text-center text-sm text-gray-500">
               No dates match your filter.
             </div>
           ) : (
-            filteredMonths.map((month) => {
+            pagedMonths.map((month) => {
               const open = !!openMonths[month.key];
               return (
                 <div key={month.key} className="mb-2 last:mb-0">
@@ -375,6 +420,29 @@ export default function HistoryView({ months }: { months: HistoryMonth[] }) {
             })
           )}
         </div>
+        {totalFilteredDays > DATE_PAGE_SIZE && (
+          <div className="flex items-center justify-between gap-3 border-t border-gray-100 px-4 py-3">
+            <button
+              type="button"
+              onClick={() => setDatePage((p) => Math.max(1, p - 1))}
+              disabled={safeDatePage <= 1}
+              className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Previous
+            </button>
+            <span className="text-xs text-gray-500">
+              Page {safeDatePage} of {datePageCount}
+            </span>
+            <button
+              type="button"
+              onClick={() => setDatePage((p) => Math.min(datePageCount, p + 1))}
+              disabled={safeDatePage >= datePageCount}
+              className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Next
+            </button>
+          </div>
+        )}
       </section>
 
       <section className="xl:col-span-8 space-y-6">
@@ -447,7 +515,7 @@ export default function HistoryView({ months }: { months: HistoryMonth[] }) {
             </div>
           ) : (
             <ul className="divide-y divide-gray-100">
-              {filteredActivities.map((activity) => {
+              {pagedActivities.map((activity) => {
                 const meta = kindMeta[activity.kind];
                 const Icon = meta.icon;
                 const active = selectedActivityId === activity.id;
@@ -484,6 +552,29 @@ export default function HistoryView({ months }: { months: HistoryMonth[] }) {
                 );
               })}
             </ul>
+          )}
+          {selectedDay && filteredActivities.length > ACTIVITY_PAGE_SIZE && (
+            <div className="flex items-center justify-between gap-3 border-t border-gray-100 px-5 py-3">
+              <button
+                type="button"
+                onClick={() => setActivityPage((p) => Math.max(1, p - 1))}
+                disabled={safeActivityPage <= 1}
+                className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Previous
+              </button>
+              <span className="text-xs text-gray-500">
+                Page {safeActivityPage} of {activityPageCount} ({filteredActivities.length} activit{filteredActivities.length === 1 ? "y" : "ies"})
+              </span>
+              <button
+                type="button"
+                onClick={() => setActivityPage((p) => Math.min(activityPageCount, p + 1))}
+                disabled={safeActivityPage >= activityPageCount}
+                className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Next
+              </button>
+            </div>
           )}
         </div>
 
