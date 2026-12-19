@@ -21,6 +21,7 @@ export type Permission =
   | "expenses:update"
   | "expenses:delete"
   | "reports:view"
+  | "history:view"
   | "settings:view"
   | "settings:update"
   | "users:view"
@@ -50,6 +51,7 @@ export const permissionLabels: Record<Permission, string> = {
   "expenses:update": "Edit expenses",
   "expenses:delete": "Delete expenses",
   "reports:view": "View reports",
+  "history:view": "View history",
   "settings:view": "View settings",
   "settings:update": "Edit settings",
   "users:view": "Manage users",
@@ -84,6 +86,7 @@ const receptionistPermissions: Permission[] = [
   "guests:update",
   "payments:view",
   "payments:create",
+  "history:view",
 ];
 
 const managerPermissions: Permission[] = [
@@ -137,6 +140,7 @@ export const navigation: NavItem[] = [
   { label: "Payments", href: "/payments", permission: "payments:view" },
   { label: "Expenses", href: "/expenses", permission: "expenses:view" },
   { label: "Reports", href: "/reports", permission: "reports:view" },
+  { label: "History", href: "/history", permission: "history:view" },
   { label: "Users", href: "/users", permission: "users:view" },
   { label: "Audit Log", href: "/audit-log", permission: "audit:view" },
 ];

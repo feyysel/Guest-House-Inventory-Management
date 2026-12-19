@@ -13,6 +13,8 @@ import { calculateStayBilling } from "@/lib/reservation-billing";
 import { CACHE_KEYS, invalidateCache } from "@/lib/redis-cache";
 import { authorize } from "@/lib/session";
 import { logAudit } from "@/lib/audit";
+import { getGuesthouseSettings } from "@/lib/settings";
+import { sendSms } from "@/lib/sms";
 
 export type ReservationInput = {
   firstName: string;
@@ -427,13 +429,17 @@ export async function updateReservationStatus(
         where: { id: reservationId },
         select: {
           id: true,
+          bookingCode: true,
           roomId: true,
           status: true,
           checkIn: true,
           checkOut: true,
           totalAmount: true,
+          guest: {
+            select: { firstName: true, lastName: true, phone: true },
+          },
           room: {
-            select: { pricePerNight: true },
+            select: { roomNumber: true, name: true, pricePerNight: true },
           },
         },
       });
@@ -577,12 +583,23 @@ export async function updateReservationStatus(
         }
       }
 
-      return { extraNights, extraCharge };
+      return {
+        extraNights,
+        extraCharge,
+        guestName: `${reservation.guest.firstName} ${reservation.guest.lastName}`.trim(),
+        guestFirstName: reservation.guest.firstName,
+        guestPhone: reservation.guest.phone,
+        roomName: reservation.room.name ?? `Room ${reservation.room.roomNumber}`,
+        bookingCode: reservation.bookingCode,
+        checkIn: reservation.checkIn,
+        checkOut: finalCheckOut,
+      };
     });
 
     revalidatePath("/reservations");
     revalidatePath("/rooms");
     revalidatePath("/");
+    revalidatePath("/history");
     await invalidateCache(
       CACHE_KEYS.dashboard,
       CACHE_KEYS.paymentReservations
@@ -594,19 +611,69 @@ export async function updateReservationStatus(
         ? ` Extra ${result.extraNights} night${result.extraNights === 1 ? "" : "s"} charged: ETB ${result.extraCharge.toFixed(2)}.`
         : "";
 
+    let smsMessage = "";
+    if (nextStatus === ReservationStatus.CHECKED_IN) {
+      const settings = await getGuesthouseSettings();
+      const infoUrl =
+        process.env.GUESTHOUSE_INFO_URL?.trim() ||
+        process.env.NEXT_PUBLIC_APP_URL?.trim() ||
+        "";
+      const contactParts = [
+        settings.phone ? `Phone: ${settings.phone}` : null,
+        settings.email ? `Email: ${settings.email}` : null,
+        settings.address ? `Address: ${settings.address}` : null,
+      ].filter(Boolean);
+      const infoParts = [
+        `Welcome to ${settings.guesthouseName}, ${result.guestFirstName}!`,
+        `Your check-in is confirmed (Room: ${result.roomName}, Booking: ${result.bookingCode}).`,
+        contactParts.length > 0 ? `Contact: ${contactParts.join(" | ")}.` : null,
+        settings.checkInTime || settings.checkOutTime
+          ? `Check-in: ${settings.checkInTime || "-"}, Check-out: ${settings.checkOutTime || "-"}.`
+          : null,
+        infoUrl ? `Guest info & details: ${infoUrl}` : null,
+        "We wish you a pleasant stay.",
+      ].filter(Boolean);
+
+      const smsResult = await sendSms({
+        to: result.guestPhone,
+        message: infoParts.join(" "),
+      });
+
+      if (smsResult.ok) {
+        smsMessage = " Welcome SMS sent to the guest.";
+        await logAudit({
+          user: auth.user,
+          action: "guest.welcome_sms_sent",
+          entityType: "Reservation",
+          entityId: reservationId,
+          details: `Welcome SMS sent to ${result.guestName} (${result.guestPhone}) for ${result.bookingCode}.`,
+        });
+      } else {
+        const reason = smsResult.error ? ` (${smsResult.error})` : "";
+        smsMessage = ` Welcome SMS was not sent${reason}.`;
+        await logAudit({
+          user: auth.user,
+          action: "guest.welcome_sms_failed",
+          entityType: "Reservation",
+          entityId: reservationId,
+          details: `Welcome SMS failed for ${result.guestName} (${result.guestPhone}) for ${result.bookingCode}.${reason}`,
+        });
+      }
+    }
+
     await logAudit({
       user: auth.user,
       action: "reservation.status_updated",
       entityType: "Reservation",
       entityId: reservationId,
-      details: `Status changed to ${nextStatus}${extraMessage ? `.${extraMessage}` : ""}`,
+      details: `Status changed to ${nextStatus}${extraMessage ? `.${extraMessage}` : ""}${smsMessage ? smsMessage : ""}`,
     });
 
     return {
       success: true,
       message: `Reservation status updated to ${nextStatus
         .replaceAll("_", " ")
-        .toLowerCase()}.${extraMessage}`,
+        .toLowerCase()}.${extraMessage}${smsMessage}`,
     };
   } catch (error) {
     console.error("Update reservation status failed:", error);
