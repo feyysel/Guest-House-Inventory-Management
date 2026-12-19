@@ -41,6 +41,7 @@ export default async function ReservationsPage() {
           roomId: true,
           checkIn: true,
           checkOut: true,
+          openEnded: true,
         },
       }),
     ]);
@@ -95,7 +96,10 @@ export default async function ReservationsPage() {
       .filter((booking) => booking.roomId === room.id)
       .map((booking) => ({
         checkIn: booking.checkIn.toISOString().slice(0, 10),
-        checkOut: booking.checkOut.toISOString().slice(0, 10),
+        // Open-ended active reservations block the room until released.
+        checkOut: booking.openEnded
+          ? "2099-12-31"
+          : booking.checkOut.toISOString().slice(0, 10),
       })),
   }));
 

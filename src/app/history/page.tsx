@@ -126,23 +126,28 @@ export default async function HistoryPage() {
       id: `reservation-created-${r.id}`,
       kind: "reservation_created",
       time: r.createdAt.toISOString(),
-      title: `Reservation created — ${guestName}`,
-      summary: `${roomName} · ${r.bookingCode} · ${statusLabel(r.status)} · ${fmtMoney(r.totalAmount)}`,
+      title: `Reservation created - ${guestName}`,
+      summary: `${roomName} | ${r.bookingCode} | ${statusLabel(r.status)} | ${fmtMoney(r.totalAmount)}`,
       href: `/reservations`,
       details: baseDetails,
     });
 
     // Check-in activity (when reservation is checked in / checked out)
     if (r.status === "CHECKED_IN" || r.status === "CHECKED_OUT") {
+      const checkInTime =
+        r.status === "CHECKED_IN"
+          ? r.updatedAt.toISOString() // actual check-in action time
+          : new Date(`${dateKey(r.checkIn)}T12:00:00.000Z`).toISOString();
       activities.push({
         id: `reservation-checkin-${r.id}`,
         kind: "check_in",
-        time: new Date(`${dateKey(r.checkIn)}T12:00:00.000Z`).toISOString(),
-        title: `Guest checked in — ${guestName}`,
-        summary: `${roomName} · ${r.bookingCode} · Check-in ${fmtDate(r.checkIn)}`,
+        time: checkInTime,
+        title: `Guest checked in - ${guestName}`,
+        summary: `${roomName} | ${r.bookingCode} | Check-in ${fmtDate(r.checkIn)}`,
         href: `/reservations`,
         details: [
           { label: "Activity", value: "Guest checked in" },
+          { label: "Activity time", value: fmtDateTime(r.status === "CHECKED_IN" ? r.updatedAt : r.checkIn) },
           ...baseDetails,
         ],
       });
@@ -153,12 +158,13 @@ export default async function HistoryPage() {
       activities.push({
         id: `reservation-checkout-${r.id}`,
         kind: "check_out",
-        time: new Date(`${dateKey(r.checkOut)}T12:00:00.000Z`).toISOString(),
-        title: `Guest checked out — ${guestName}`,
-        summary: `${roomName} · ${r.bookingCode} · Check-out ${fmtDate(r.checkOut)}`,
+        time: r.updatedAt.toISOString(), // actual checkout action time
+        title: `Guest checked out - ${guestName}`,
+        summary: `${roomName} | ${r.bookingCode} | Check-out ${fmtDate(r.checkOut)}`,
         href: `/reservations`,
         details: [
           { label: "Activity", value: "Guest checked out" },
+          { label: "Activity time", value: fmtDateTime(r.updatedAt) },
           ...baseDetails,
         ],
       });

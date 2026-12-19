@@ -192,6 +192,8 @@ export async function createReservation(
     }
 
     const checkOut = openEnded ? addDays(checkIn, 1) : requestedCheckOut!;
+    // For open-ended stays, block the room indefinitely until released (checked out/cancelled/no-show).
+    const effectiveCheckOut = openEnded ? addDays(checkIn, 36500) : checkOut;
 
     const nights =
       (checkOut.getTime() - checkIn.getTime()) /
@@ -229,8 +231,12 @@ export async function createReservation(
               ReservationStatus.CHECKED_IN,
             ],
           },
-          checkIn: { lt: checkOut },
-          checkOut: { gt: checkIn },
+          OR: [
+            // Normal reservations: overlap when ranges intersect.
+            { checkIn: { lt: effectiveCheckOut }, checkOut: { gt: checkIn } },
+            // Existing open-ended active reservations block future bookings until released.
+            { openEnded: true, checkIn: { lt: effectiveCheckOut } },
+          ],
         },
         select: { id: true },
       });
