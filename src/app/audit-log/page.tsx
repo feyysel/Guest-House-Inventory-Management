@@ -1,5 +1,6 @@
 ﻿import { prisma } from "@/lib/db";
 import { requirePermission } from "@/lib/session";
+import AuditLogFilters from "./audit-log-filters";
 
 export const dynamic = "force-dynamic";
 
@@ -25,15 +26,22 @@ function parseDateTimeLocal(value: string): Date | undefined {
 }
 
 function toDateTimeLocalValue(value: string): string {
-  // Keep a valid datetime-local value for repopulating the input.
   if (!value) return "";
   return value.slice(0, 16);
+}
+
+function parsePage(value: string): number {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < 1) return 1;
+  return Math.floor(n);
 }
 
 type SearchParams = { [key: string]: string | string[] | undefined };
 type AuditWhereInput = NonNullable<
   NonNullable<Parameters<typeof prisma.auditLog.findMany>[0]>["where"]
 >;
+
+const PAGE_SIZE = 25;
 
 export default async function AuditLogPage({
   searchParams,
@@ -49,6 +57,7 @@ export default async function AuditLogPage({
   const entityType = readParam(params.entityType).trim();
   const fromRaw = readParam(params.from).trim();
   const toRaw = readParam(params.to).trim();
+  const requestedPage = parsePage(readParam(params.page));
 
   const from = parseDateTimeLocal(fromRaw);
   const to = parseDateTimeLocal(toRaw);
@@ -90,12 +99,8 @@ export default async function AuditLogPage({
 
   const where: AuditWhereInput | undefined = and.length > 0 ? { AND: and } : undefined;
 
-  const [logs, actionRows, entityRows, userRows] = await Promise.all([
-    prisma.auditLog.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      take: 200,
-    }),
+  const [total, actionRows, entityRows, userRows] = await Promise.all([
+    prisma.auditLog.count({ where }),
     prisma.auditLog.findMany({
       distinct: ["action"],
       select: { action: true },
@@ -114,6 +119,17 @@ export default async function AuditLogPage({
     }),
   ]);
 
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const page = Math.min(requestedPage, totalPages);
+  const skip = (page - 1) * PAGE_SIZE;
+
+  const logs = await prisma.auditLog.findMany({
+    where,
+    orderBy: { createdAt: "desc" },
+    skip,
+    take: PAGE_SIZE,
+  });
+
   const actions = actionRows.map((row) => row.action).filter(Boolean);
   const entityTypes = entityRows.map((row) => row.entityType).filter(Boolean);
   const users = userRows
@@ -121,6 +137,21 @@ export default async function AuditLogPage({
     .filter((value): value is string => Boolean(value));
 
   const hasFilters = Boolean(q || user || action || entityType || fromRaw || toRaw);
+  const fromRecord = total === 0 ? 0 : skip + 1;
+  const toRecord = Math.min(skip + logs.length, total);
+
+  const buildPageHref = (nextPage: number) => {
+    const sp = new URLSearchParams();
+    if (q) sp.set("q", q);
+    if (user) sp.set("user", user);
+    if (action) sp.set("action", action);
+    if (entityType) sp.set("entityType", entityType);
+    if (fromRaw) sp.set("from", fromRaw);
+    if (toRaw) sp.set("to", toRaw);
+    if (nextPage > 1) sp.set("page", String(nextPage));
+    const query = sp.toString();
+    return query ? `/audit-log?${query}` : "/audit-log";
+  };
 
   return (
     <main className="min-h-screen bg-gray-50 p-4 text-gray-900 sm:p-6 lg:p-8">
@@ -129,114 +160,24 @@ export default async function AuditLogPage({
           <p className="text-sm font-medium text-blue-600">ADMINISTRATION / SECURITY</p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight">Audit log</h1>
           <p className="mt-2 text-sm text-gray-500">
-            Recent important actions (who did what). Showing {logs.length} record(s)
-            {hasFilters ? " (filtered)" : " (latest)"}.
+            Recent important actions (who did what).{" "}
+            {total === 0
+              ? "No records found."
+              : `Showing ${fromRecord}-${toRecord} of ${total} record(s)${hasFilters ? " (filtered)" : ""}.`}
           </p>
         </header>
 
-        <section className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
-          <form className="grid gap-4 md:grid-cols-2 xl:grid-cols-6" method="get">
-            <label className="block xl:col-span-2">
-              <span className="mb-1.5 block text-sm font-medium text-gray-700">Search</span>
-              <input
-                type="search"
-                name="q"
-                defaultValue={q}
-                placeholder="Search user, action, entity, details..."
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none ring-blue-500 focus:ring-2"
-              />
-            </label>
-
-            <label className="block">
-              <span className="mb-1.5 block text-sm font-medium text-gray-700">User / customer name</span>
-              <input
-                type="text"
-                name="user"
-                defaultValue={user}
-                list="audit-user-options"
-                placeholder="Any user"
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none ring-blue-500 focus:ring-2"
-              />
-              <datalist id="audit-user-options">
-                {users.map((name) => (
-                  <option key={name} value={name} />
-                ))}
-              </datalist>
-            </label>
-
-            <label className="block">
-              <span className="mb-1.5 block text-sm font-medium text-gray-700">Action</span>
-              <select
-                name="action"
-                defaultValue={action}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none ring-blue-500 focus:ring-2"
-              >
-                <option value="">All actions</option>
-                {actions.map((value) => (
-                  <option key={value} value={value}>
-                    {value}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="block">
-              <span className="mb-1.5 block text-sm font-medium text-gray-700">Entity</span>
-              <select
-                name="entityType"
-                defaultValue={entityType}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none ring-blue-500 focus:ring-2"
-              >
-                <option value="">All entities</option>
-                {entityTypes.map((value) => (
-                  <option key={value} value={value}>
-                    {value}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="block">
-              <span className="mb-1.5 block text-sm font-medium text-gray-700">From (date &amp; time)</span>
-              <input
-                type="datetime-local"
-                name="from"
-                defaultValue={toDateTimeLocalValue(fromRaw)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none ring-blue-500 focus:ring-2"
-              />
-            </label>
-
-            <label className="block">
-              <span className="mb-1.5 block text-sm font-medium text-gray-700">To (date &amp; time)</span>
-              <input
-                type="datetime-local"
-                name="to"
-                defaultValue={toDateTimeLocalValue(toRaw)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none ring-blue-500 focus:ring-2"
-              />
-            </label>
-
-            <div className="flex items-end gap-2 md:col-span-2 xl:col-span-4">
-              <button
-                type="submit"
-                className="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-              >
-                Apply filters
-              </button>
-              {hasFilters && (
-                <a
-                  href="/audit-log"
-                  className="inline-flex items-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-                >
-                  Clear filters
-                </a>
-              )}
-              <p className="ml-auto self-center text-xs text-gray-500">
-                Time filters use Africa/Addis_Ababa.
-              </p>
-            </div>
-          </form>
-        </section>
+        <AuditLogFilters
+          q={q}
+          user={user}
+          action={action}
+          entityType={entityType}
+          from={toDateTimeLocalValue(fromRaw)}
+          to={toDateTimeLocalValue(toRaw)}
+          actions={actions}
+          entityTypes={entityTypes}
+          users={users}
+        />
 
         <section className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
           <div className="overflow-x-auto">
@@ -281,6 +222,38 @@ export default async function AuditLogPage({
                 )}
               </tbody>
             </table>
+          </div>
+          <div className="flex flex-col gap-3 border-t border-gray-100 px-5 py-4 text-sm text-gray-600 sm:flex-row sm:items-center sm:justify-between">
+            <p>
+              Page {page} of {totalPages}
+              {total > 0 ? ` · ${PAGE_SIZE} per page` : ""}
+            </p>
+            <div className="flex items-center gap-2">
+              {page > 1 ? (
+                <a
+                  href={buildPageHref(page - 1)}
+                  className="inline-flex items-center rounded-lg border border-gray-300 px-3 py-2 font-medium text-gray-700 hover:bg-gray-50"
+                >
+                  Previous
+                </a>
+              ) : (
+                <span className="inline-flex items-center rounded-lg border border-gray-200 px-3 py-2 font-medium text-gray-400">
+                  Previous
+                </span>
+              )}
+              {page < totalPages ? (
+                <a
+                  href={buildPageHref(page + 1)}
+                  className="inline-flex items-center rounded-lg border border-gray-300 px-3 py-2 font-medium text-gray-700 hover:bg-gray-50"
+                >
+                  Next
+                </a>
+              ) : (
+                <span className="inline-flex items-center rounded-lg border border-gray-200 px-3 py-2 font-medium text-gray-400">
+                  Next
+                </span>
+              )}
+            </div>
           </div>
         </section>
       </div>
