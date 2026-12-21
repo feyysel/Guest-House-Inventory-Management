@@ -176,3 +176,8 @@ psql "$DATABASE_URL" < backup.sql
 | `npm run seed:clean` | Create default settings only (real install) |
 | `npm run seed:demo` | Create demo rooms + demo users (evaluation only) |
 | `npm run redis:up` / `npm run redis:down` | Optional local Redis |
+
+---
+
+© 2026 Guest House Management System. Powered by **BFORA CREATIVE**.
+

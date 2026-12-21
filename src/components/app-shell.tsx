@@ -345,6 +345,13 @@ export default function AppShell({
         </header>
 
         {children}
+
+        <footer className="app-footer">
+          <span>&copy; {new Date().getFullYear()} {guesthouseName}</span>
+          <span>
+            Powered by <strong className="app-footer-brand">BFORA CREATIVE</strong>
+          </span>
+        </footer>
       </main>
     </div>
   );

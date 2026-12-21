@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   Plus,
@@ -88,6 +88,8 @@ export default function ExpensesManager({
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   // form
   const [title, setTitle] = useState("");
@@ -128,6 +130,15 @@ export default function ExpensesManager({
       return matchesSearch && inPeriod(e.incurredOn);
     });
   }, [expenses, search, periodMode, selectedMonth, selectedYear, customFrom, customTo]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, periodMode, selectedMonth, selectedYear, customFrom, customTo, pageSize]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredExpenses.length / pageSize));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const startIndex = (safeCurrentPage - 1) * pageSize;
+  const paginatedExpenses = filteredExpenses.slice(startIndex, startIndex + pageSize);
 
   const periodExpenses = useMemo(() => expenses.filter((e) => inPeriod(e.incurredOn)), [expenses, periodMode, selectedMonth, selectedYear, customFrom, customTo]);
   const periodRevenue = useMemo(() => revenueEntries.filter((r) => inPeriod(r.date)), [revenueEntries, periodMode, selectedMonth, selectedYear, customFrom, customTo]);
@@ -464,7 +475,11 @@ export default function ExpensesManager({
           <div className="flex flex-col gap-3 border-b border-gray-100 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-lg font-semibold">Expense records</h2>
-              <p className="mt-1 text-sm text-gray-500">Showing {filteredExpenses.length} of {expenses.length} expenses for {periodLabel.toLowerCase()}.</p>
+              <p className="mt-1 text-sm text-gray-500">
+                {filteredExpenses.length === 0
+                  ? `Showing 0 of ${expenses.length} expenses for ${periodLabel.toLowerCase()}.`
+                  : `Showing ${startIndex + 1}-${Math.min(startIndex + pageSize, filteredExpenses.length)} of ${filteredExpenses.length} expenses for ${periodLabel.toLowerCase()}.`}
+              </p>
             </div>
             <input aria-label="Search expenses" className={`${inputClass} sm:max-w-sm`} placeholder="Search title, category, or note..." value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
@@ -482,7 +497,7 @@ export default function ExpensesManager({
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {filteredExpenses.map((expense) => (
+                {paginatedExpenses.map((expense) => (
                   <tr key={expense.id} className="hover:bg-gray-50">
                     <td className="px-5 py-4 text-gray-600">{new Date(`${expense.incurredOn}T12:00:00`).toLocaleDateString()}</td>
                     <td className="px-5 py-4 font-medium text-gray-900">{expense.title}</td>
@@ -519,6 +534,52 @@ export default function ExpensesManager({
                 )}
               </tbody>
             </table>
+          </div>
+
+          <div className="flex flex-col gap-4 border-t border-gray-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2 text-sm text-gray-600">
+              <label htmlFor="expense-page-size">Rows per page</label>
+              <select
+                id="expense-page-size"
+                value={pageSize}
+                onChange={(event) => setPageSize(Number(event.target.value))}
+                className="rounded-lg border border-gray-300 bg-white px-3 py-2"
+              >
+                <option value={10}>10</option>
+                <option value={20}>20</option>
+                <option value={50}>50</option>
+              </select>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-sm text-gray-600">
+                {filteredExpenses.length === 0
+                  ? "Showing 0 expenses"
+                  : `Showing ${startIndex + 1}–${Math.min(startIndex + pageSize, filteredExpenses.length)} of ${filteredExpenses.length}`}
+              </p>
+
+              <button
+                type="button"
+                onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                disabled={safeCurrentPage === 1}
+                className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Previous
+              </button>
+
+              <span className="text-sm font-medium text-gray-700">
+                Page {safeCurrentPage} of {totalPages}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+                disabled={safeCurrentPage >= totalPages}
+                className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
           </div>
         </section>
       </div>

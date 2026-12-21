@@ -106,6 +106,10 @@ export default function SetupForm() {
             <p className="login-footnote">This page is only available before the first user is created.</p>
           </div>
         </div>
+
+        <p className="login-copyright">
+          &copy; {new Date().getFullYear()} Guest House Management System &middot; Powered by <span className="login-powered-by">BFORA CREATIVE</span>
+        </p>
       </div>
     </main>
   );

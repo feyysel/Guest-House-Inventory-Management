@@ -645,8 +645,8 @@ export default function DashboardClient({
           </section>
 
           <footer className="page-footer">
-            <span>{guesthouseName}</span>
-            <span>Guesthouse operations, made simpler.</span>
+            <span>&copy; {new Date().getFullYear()} {guesthouseName}</span>
+            <span>Powered by <strong className="app-footer-brand">BFORA CREATIVE</strong></span>
           </footer>
     </div>
   );

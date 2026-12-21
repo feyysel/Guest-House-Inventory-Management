@@ -426,7 +426,9 @@ a {
 /* ===== Main / Topbar ===== */
 .main-area {
   position: relative;
+  display: flex;
   min-height: 100vh;
+  flex-direction: column;
   margin-left: 264px;
 }
 
@@ -1472,6 +1474,25 @@ a.property-selector:hover {
   font-size: 11px;
 }
 
+.app-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding: 14px 4px 4px;
+  border-top: 1px solid #e6ebf2;
+  color: #8f9aac;
+  font-size: 11px;
+  letter-spacing: 0.01em;
+}
+
+.app-footer-brand {
+  color: #66758a;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
 .placeholder-page {
   display: flex;
   min-height: 390px;
@@ -2138,6 +2159,12 @@ a.property-selector:hover {
   font-size: 12px;
   color: rgba(255,255,255,0.72);
   letter-spacing: 0.1px;
+}
+
+.login-powered-by {
+  color: rgba(255,255,255,0.92);
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
 /* Keep legacy classes harmless if referenced elsewhere */

@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Guest House Management System - User Guide</title>
+  <style>
+    :root {
+      --ink: #1f2937;
+      --muted: #5b6472;
+      --line: #dbe4ee;
+      --soft: #f6f8fb;
+      --brand: #1f6feb;
+      --brand-dark: #124ea8;
+      --accent: #eef5ff;
+      --good: #166534;
+      --warn: #92400e;
+      --paper: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #eef2f7; color: var(--ink); font: 14px/1.55 "Segoe UI", Arial, Helvetica, sans-serif; }
+    @page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+    .page { max-width: 980px; margin: 24px auto; background: var(--paper); box-shadow: 0 8px 28px rgba(15,23,42,.08); }
+    .cover {
+      padding: 42px 44px 34px;
+      background: linear-gradient(135deg, #0f3f78 0%, #1f6feb 58%, #4a90e8 100%);
+      color: #fff;
+    }
+    .cover-top { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 16px; }
+    .logo {
+      width: 72px; height: 72px; border-radius: 16px; background: #fff; object-fit: cover;
+      border: 3px solid rgba(255,255,255,.35);
+    }
+    .brand-name { font-size: 15px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .95; }
+    .brand-sub { font-size: 12px; opacity: .85; margin-top: 4px; }
+    .doc-label { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; opacity: .85; text-align: right; }
+    h1 { margin: 34px 0 10px; font-size: 34px; line-height: 1.15; letter-spacing: -.01em; }
+    .cover p { margin: 0; max-width: 720px; font-size: 15px; color: rgba(255,255,255,.92); }
+    .cover-meta { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 12px; color: rgba(255,255,255,.9); }
+    .pill { padding: 6px 10px; border-radius: 999px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.2); }
+    .content { padding: 30px 44px 40px; }
+    h2 { margin: 28px 0 10px; font-size: 20px; color: #123b6d; border-bottom: 2px solid #e6eef8; padding-bottom: 8px; break-after: avoid; }
+    h3 { margin: 18px 0 8px; font-size: 14px; color: #1f4f86; break-after: avoid; }
+    p { margin: 0 0 10px; }
+    ul, ol { margin: 8px 0 12px 20px; padding: 0; }
+    li { margin: 5px 0; }
+    .muted { color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin: 14px 0; }
+    .card { border: 1px solid var(--line); border-radius: 12px; padding: 14px 15px; background: #fff; break-inside: avoid; }
+    .card h3 { margin-top: 0; }
+    .card p { margin-bottom: 0; color: var(--muted); font-size: 13px; }
+    .note { background: #f8fbff; border: 1px solid #d8e8fb; border-left: 5px solid var(--brand); padding: 12px 14px; border-radius: 8px; margin: 14px 0; break-inside: avoid; }
+    .warn { background: #fffaf0; border: 1px solid #f4dfb2; border-left: 5px solid #d97706; padding: 12px 14px; border-radius: 8px; margin: 14px 0; break-inside: avoid; }
+    .steps { counter-reset: step; list-style: none; margin-left: 0; }
+    .steps li { counter-increment: step; position: relative; padding-left: 36px; margin: 10px 0; }
+    .steps li::before {
+      content: counter(step);
+      position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 999px;
+      background: var(--accent); color: var(--brand-dark); border: 1px solid #cfe0fb;
+      font-size: 12px; font-weight: 700; line-height: 24px; text-align: center;
+    }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 13px; break-inside: avoid; }
+    th, td { border: 1px solid var(--line); padding: 9px 10px; vertical-align: top; text-align: left; }
+    th { background: #f3f7fc; color: #1f3f63; font-weight: 700; }
+    .k { font-family: Consolas, "Courier New", monospace; font-size: 12px; background: #f3f5f8; padding: 1px 5px; border-radius: 4px; }
+    .toc a { color: #1f4f86; text-decoration: none; }
+    .toc li { margin: 4px 0; }
+    .footer { margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; gap: 12px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .small { font-size: 12px; color: var(--muted); }
+    .check { color: var(--good); font-weight: 700; }
+    @media print {
+      html, body { background: #fff; }
+      .page { margin: 0; max-width: none; box-shadow: none; }
+      .content { padding: 24px 0 0; }
+      .cover { -webkit-print-color-adjust: exact; print-color-adjust: exact; border-radius: 0; }
+      a { color: inherit; }
+    }
+    @media (max-width: 800px) {
+      .cover, .content { padding-left: 20px; padding-right: 20px; }
+      .grid, .two-col { grid-template-columns: 1fr; }
+      .cover-top { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="cover">
+      <div class="cover-top">
+        <div class="brand">
+          <img class="logo" src="public/guesthouse-logo.jpg" alt="Guest house logo" />
+          <div>
+            <div class="brand-name">Guest House Management System</div>
+            <div class="brand-sub">Operations, reservations, payments, and reporting</div>
+          </div>
+        </div>
+        <div class="doc-label">User Guide<br />Administrator &amp; Staff</div>
+      </div>
+      <h1>User Guide</h1>
+      <p>
+        This guide explains how to use the Guest House Management System for daily front-desk and
+        management work &mdash; from rooms and reservations to payments, expenses, reports, and audit tracking.
+      </p>
+      <div class="cover-meta">
+        <span class="pill">Web-based (desktop &amp; mobile browser)</span>
+        <span class="pill">Role-based access</span>
+        <span class="pill">Easy daily operations</span>
+        <span class="pill">Version: 2026</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <h2>1. Overview</h2>
+      <p>
+        The Guest House Management System is a web application for managing the daily operations of a guest house.
+        It keeps guest records, room availability, reservations, payments, expenses, and reports in one place, with
+        staff accounts and permissions.
+      </p>
+      <div class="grid">
+        <div class="card">
+          <h3>What it helps you do</h3>
+          <p>Register guests, manage rooms, create and track reservations, record payments, log expenses, view reports, and review an audit trail of important actions.</p>
+        </div>
+        <div class="card">
+          <h3>Who it is for</h3>
+          <p>Guest house owners, managers, and reception staff. Access is controlled by role so each user sees and does only what they are allowed to.</p>
+        </div>
+      </div>
+
+      <h2>2. Main Modules</h2>
+      <table>
+        <thead>
+          <tr><th>Module</th><th>What it is used for</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Dashboard</strong></td><td>Quick overview of operations (key counts/status and recent activity).</td></tr>
+          <tr><td><strong>Rooms</strong></td><td>Create and manage rooms, room types, rates, and room status (available, occupied, maintenance, inactive).</td></tr>
+          <tr><td><strong>Guests</strong></td><td>Store guest profiles and contact details; view a guest’s reservation history.</td></tr>
+          <tr><td><strong>Reservations</strong></td><td>Create bookings, assign rooms, track status (pending/confirmed/checked-in/checked-out/cancelled/no-show), and print reservation details.</td></tr>
+          <tr><td><strong>Payments</strong></td><td>Record payments against reservations, track method/status, and review payment history.</td></tr>
+          <tr><td><strong>Expenses</strong></td><td>Record operating expenses for reporting and profit tracking.</td></tr>
+          <tr><td><strong>Reports</strong></td><td>View occupancy, revenue, reservations, and summary reports; export data where available.</td></tr>
+          <tr><td><strong>Audit Log</strong></td><td>Review who did what and when (security and accountability trail).</td></tr>
+          <tr><td><strong>Users</strong></td><td>Manage staff accounts, roles, and active/inactive access (Administrator).</td></tr>
+          <tr><td><strong>Settings</strong></td><td>Configure guest house name, logo, currency, and related settings.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>3. User Roles</h2>
+      <p>The system uses role-based access. Typical roles:</p>
+      <table>
+        <thead>
+          <tr><th>Role</th><th>Typical access</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Administrator</strong></td><td>Full access, including user management, settings, audit log, and sensitive actions.</td></tr>
+          <tr><td><strong>Manager</strong></td><td>Daily operations plus payments, expenses, reports, and settings (as configured).</td></tr>
+          <tr><td><strong>Receptionist</strong></td><td>Front-desk operations: rooms, guests, reservations, and payments (as configured).</td></tr>
+        </tbody>
+      </table>
+      <p class="small">Exact permissions are enforced by the system. If a user cannot access a page or action, an administrator must adjust the role/permission setup.</p>
+
+      <h2>4. Getting Started (Administrator)</h2>
+      <h3>4.1 First-time setup</h3>
+      <ol class="steps">
+        <li>Open the system using the web address provided to you.</li>
+        <li>If no users exist yet, the system will open the <strong>Setup</strong> page automatically.</li>
+        <li>Enter the guest house name (optional but recommended), then create the first <strong>Administrator</strong> account (name, email, password).</li>
+        <li>After setup, you will be signed in and can configure the system.</li>
+      </ol>
+
+      <h3>4.2 Initial configuration (recommended order)</h3>
+      <ol class="steps">
+        <li>Go to <strong>Settings</strong> and confirm guest house name, logo, and currency.</li>
+        <li>Go to <strong>Users</strong> and create staff accounts (Manager/Receptionist). Use strong passwords.</li>
+        <li>Go to <strong>Rooms</strong> and add all rooms (number/name, type, capacity, rate, status).</li>
+        <li>Start registering <strong>Guests</strong> and creating <strong>Reservations</strong>.</li>
+      </ol>
+
+      <div class="warn">
+        <strong>Important:</strong> Use real staff accounts (not shared/demo accounts) and keep the administrator password secure.
+      </div>
+
+      <h2>5. How to Use the System</h2>
+
+      <h3>5.1 Sign in / Sign out</h3>
+      <ul>
+        <li>Open the app and sign in with your email and password.</li>
+        <li>If you forget your password, contact an Administrator to reset/update access.</li>
+        <li>Use the logout option when finished, especially on shared computers.</li>
+      </ul>
+
+      <h3>5.2 Dashboard</h3>
+      <ul>
+        <li>Use the Dashboard for a quick view of current operations and key figures.</li>
+        <li>Use it as the starting point each day to spot pending reservations or issues.</li>
+      </ul>
+
+      <h3>5.3 Rooms</h3>
+      <ul>
+        <li><strong>Add a room:</strong> open Rooms &rarr; create/add room &rarr; enter room number/name, type, capacity, nightly rate, and status.</li>
+        <li><strong>Update a room:</strong> edit details when rates or room information changes.</li>
+        <li><strong>Status:</strong> keep room status accurate (Available, Occupied, Maintenance, Inactive) to avoid booking mistakes.</li>
+      </ul>
+
+      <h3>5.4 Guests</h3>
+      <ul>
+        <li><strong>Add a guest:</strong> open Guests &rarr; New Guest &rarr; enter name, phone, and any optional details (email, address, nationality, notes).</li>
+        <li><strong>View guest details:</strong> open a guest record to review profile and reservation history.</li>
+        <li><strong>Edit guest:</strong> update contact details when they change.</li>
+      </ul>
+
+      <h3>5.5 Reservations</h3>
+      <ol class="steps">
+        <li>Open <strong>Reservations</strong> and create a new reservation.</li>
+        <li>Select the guest (or create the guest first) and choose an available room.</li>
+        <li>Set check-in/check-out dates and confirm the booking details.</li>
+        <li>Update reservation status as the stay progresses: <strong>Pending</strong>, <strong>Confirmed</strong>, <strong>Checked-in</strong>, <strong>Checked-out</strong>, <strong>Cancelled</strong>, or <strong>No-show</strong>.</li>
+        <li>Use the reservation/print view when you need a guest reservation record.</li>
+      </ol>
+      <p class="small">Tip: Always confirm room availability and dates before confirming a reservation.</p>
+
+      <h3>5.6 Payments</h3>
+      <ul>
+        <li><strong>Record a payment:</strong> open Payments &rarr; Record Payment &rarr; select the reservation, amount, method, status, and reference.</li>
+        <li><strong>Track status:</strong> use statuses such as Pending, Completed, Failed, or Refunded (as applicable).</li>
+        <li><strong>Review history:</strong> use payment history filters/search to find transactions by guest, booking, method, status, or date.</li>
+        <li><strong>Export:</strong> use CSV export when you need to share or reconcile payment records.</li>
+      </ul>
+
+      <h3>5.7 Expenses</h3>
+      <ul>
+        <li>Open <strong>Expenses</strong> to record operating costs (supplies, maintenance, utilities, etc.).</li>
+        <li>Enter accurate date, amount, category/description so reports reflect real performance.</li>
+        <li>Review expenses regularly to keep profit reports meaningful.</li>
+      </ul>
+
+      <h3>5.8 Reports</h3>
+      <ul>
+        <li>Open <strong>Reports</strong> to view operational and financial summaries (occupancy, revenue, reservations, and related metrics).</li>
+        <li>Use filters/date ranges (where available) to review a specific period.</li>
+        <li>Use exports for accounting, management review, or backup records.</li>
+      </ul>
+
+      <h3>5.9 Audit Log</h3>
+      <ul>
+        <li>Open <strong>Audit Log</strong> (authorized users) to see important system actions.</li>
+        <li><strong>Search:</strong> type in the search box to find records by user, action, entity, or details (results update automatically).</li>
+        <li><strong>Filter:</strong> narrow results by user/customer name, action, entity, and from/to date &amp; time (filters apply automatically).</li>
+        <li><strong>Pagination:</strong> use Previous/Next to move through results; filters remain applied.</li>
+      </ul>
+
+      <h3>5.10 Users (Administrator)</h3>
+      <ul>
+        <li>Open <strong>Users</strong> to create staff accounts and assign roles.</li>
+        <li>Deactivate users who no longer need access (instead of sharing accounts).</li>
+        <li>Ensure every staff member has their own account for accountability and audit tracking.</li>
+      </ul>
+
+      <h3>5.11 Settings</h3>
+      <ul>
+        <li>Open <strong>Settings</strong> to update guest house details such as name, logo, and currency.</li>
+        <li>Keep settings accurate because they affect how information appears across the system.</li>
+      </ul>
+
+      <h2>6. Daily Best Practices</h2>
+      <ul>
+        <li><span class="check">&#10003;</span> Check Dashboard and pending reservations at the start of the day.</li>
+        <li><span class="check">&#10003;</span> Keep room statuses up to date (especially maintenance/inactive rooms).</li>
+        <li><span class="check">&#10003;</span> Record payments immediately and include transaction references when available.</li>
+        <li><span class="check">&#10003;</span> Record expenses consistently for accurate reports.</li>
+        <li><span class="check">&#10003;</span> Use individual staff accounts (no shared logins).</li>
+        <li><span class="check">&#10003;</span> Review the Audit Log when you need to confirm who made a change.</li>
+      </ul>
+
+      <div class="footer">
+        <div>Guest House Management System &mdash; User Guide</div>
+        <div>Prepared for client delivery / staff training</div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

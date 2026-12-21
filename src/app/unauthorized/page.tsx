@@ -50,6 +50,10 @@ export default async function UnauthorizedPage() {
             </Link>
           </div>
         </div>
+
+        <p className="login-copyright">
+          &copy; {new Date().getFullYear()} Guest House Management System &middot; Powered by <span className="login-powered-by">BFORA CREATIVE</span>
+        </p>
       </div>
     </main>
   );
