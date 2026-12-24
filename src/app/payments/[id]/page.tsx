@@ -50,8 +50,8 @@ export default async function PaymentDetailsPage({ params }: Props) {
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6">
-      <div>
+    <div className="receipt-print-page mx-auto max-w-4xl space-y-6 p-6">
+      <div className="no-print">
         <Link href="/payments" className="text-sm text-blue-600 hover:underline">
           ← Back to Payments
         </Link>
@@ -76,7 +76,7 @@ export default async function PaymentDetailsPage({ params }: Props) {
       </div>
 
       {canUpdatePayment && (
-        <section className="space-y-4 rounded-xl border bg-white p-6">
+        <section className="no-print space-y-4 rounded-xl border bg-white p-6">
           <h2 className="text-lg font-semibold text-gray-900">Manage Payment Status</h2>
           <p className="text-sm text-gray-500">
             Update the payment status when its payment state has been verified.
@@ -85,7 +85,7 @@ export default async function PaymentDetailsPage({ params }: Props) {
         </section>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="no-print grid gap-4 sm:grid-cols-2">
         <div className="rounded-xl border bg-white p-5">
           <p className="text-sm text-gray-500">Payment Amount</p>
           <p className="mt-2 text-3xl font-bold text-gray-900">
@@ -99,7 +99,7 @@ export default async function PaymentDetailsPage({ params }: Props) {
         </div>
       </div>
 
-      <section className="space-y-4 rounded-xl border bg-white p-6">
+      <section className="no-print space-y-4 rounded-xl border bg-white p-6">
         <h2 className="text-lg font-semibold text-gray-900">Transaction Information</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -125,7 +125,7 @@ export default async function PaymentDetailsPage({ params }: Props) {
         </div>
       </section>
 
-      <section className="space-y-4 rounded-xl border bg-white p-6">
+      <section className="no-print space-y-4 rounded-xl border bg-white p-6">
         <h2 className="text-lg font-semibold text-gray-900">Guest and Reservation</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -161,7 +161,7 @@ export default async function PaymentDetailsPage({ params }: Props) {
         </div>
       </section>
 
-      <section className={`rounded-xl border bg-white p-6 print:border-black print:shadow-none relative ${
+      <section className={`receipt-print-target rounded-xl border bg-white p-6 print:border-black print:shadow-none relative ${
         payment.status === "REFUNDED" ? "receipt-expired" : ""
       }`}>
         {payment.status === "REFUNDED" && (

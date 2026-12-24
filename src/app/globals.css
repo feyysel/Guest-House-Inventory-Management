@@ -2532,3 +2532,29 @@ a.property-selector:hover {
     -webkit-print-color-adjust: exact;
   }
 }
+
+/* Print: payment receipt only */
+@media print {
+  body:has(.receipt-print-page) .sidebar,
+  body:has(.receipt-print-page) .topbar,
+  body:has(.receipt-print-page) .app-footer,
+  body:has(.receipt-print-page) .mobile-overlay,
+  body:has(.receipt-print-page) .connection-status-wrap,
+  body:has(.receipt-print-page) .no-print {
+    display: none !important;
+  }
+  body:has(.receipt-print-page) .main-area {
+    margin-left: 0 !important;
+    min-height: auto !important;
+    display: block !important;
+  }
+  body:has(.receipt-print-page) .receipt-print-page {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  body:has(.receipt-print-page) .receipt-print-target {
+    border: 1px solid #111 !important;
+    box-shadow: none !important;
+  }
+}
