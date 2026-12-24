@@ -123,6 +123,7 @@ export default function ReservationsManager({
   const pageSize = 10;
   const [selectedGuestId, setSelectedGuestId] = useState("");
   const selectedExistingGuest = guests.find((g) => g.id === selectedGuestId);
+  const [applyCredit, setApplyCredit] = useState(false);
 
   const showForm = useAppSelector(
     (state) => state.ui.reservationFormOpen
@@ -238,12 +239,17 @@ export default function ReservationsManager({
       : 0;
 
   const minimumDeposit = openEnded ? estimatedTotal : estimatedTotal / 2;
-  const suggestedDeposit = Math.ceil(minimumDeposit * 100) / 100;
+  const availableGuestCredit = selectedExistingGuest?.creditBalance ?? 0;
+  const effectiveCreditToApply =
+    applyCredit && selectedExistingGuest ? Math.min(availableGuestCredit, minimumDeposit) : 0;
+  const cashMinimumDeposit = Math.max(0, minimumDeposit - effectiveCreditToApply);
+  const suggestedDeposit = Math.ceil(cashMinimumDeposit * 100) / 100;
   const depositEntered = Number(paymentAmount);
   const depositIsValid =
-    Number.isFinite(depositEntered) &&
-    depositEntered >= minimumDeposit &&
-    minimumDeposit > 0;
+    (Number.isFinite(depositEntered) &&
+      depositEntered >= cashMinimumDeposit &&
+      minimumDeposit > 0) ||
+    (minimumDeposit > 0 && effectiveCreditToApply >= minimumDeposit);
 
   function syncDeposit(
     nextRoomId: string,
@@ -340,9 +346,10 @@ export default function ReservationsManager({
         adults: Number(adults),
         children: Number(children),
         notes,
-        paymentAmount: Number(paymentAmount),
+        paymentAmount: Number(paymentAmount || 0),
         paymentMethod,
         paymentTransactionRef,
+        applyCreditAmount: effectiveCreditToApply,
       });
 
       setMessage(result.message);
@@ -508,6 +515,9 @@ export default function ReservationsManager({
                             setLastName(g.lastName);
                             setPhone(g.phone);
                             setEmail(g.email ?? "");
+                            setApplyCredit(g.creditBalance > 0);
+                          } else {
+                            setApplyCredit(false);
                           }
                         }}
                         className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
@@ -521,10 +531,31 @@ export default function ReservationsManager({
                       </select>
                     </label>
                     {selectedExistingGuest && (
-                      <p className="mt-2 text-xs text-slate-600">
-                        Using existing guest record. Credit balance: <span className="font-semibold text-emerald-700">ETB {selectedExistingGuest.creditBalance.toFixed(2)}</span>
-                        {selectedExistingGuest.creditBalance > 0 ? " (can be applied on the payment page after creating the reservation)." : ""}
-                      </p>
+                      <div className="mt-2 space-y-2 text-xs text-slate-600">
+                        <p>
+                          Using existing guest record. Credit balance: <span className="font-semibold text-emerald-700">ETB {selectedExistingGuest.creditBalance.toFixed(2)}</span>
+                        </p>
+                        {selectedExistingGuest.creditBalance > 0 && (
+                          <label className="flex items-center gap-2 font-medium text-slate-700">
+                            <input
+                              type="checkbox"
+                              checked={applyCredit}
+                              onChange={(e) => {
+                                const checked = e.target.checked;
+                                setApplyCredit(checked);
+                                if (checked) {
+                                  const credit = Math.min(selectedExistingGuest.creditBalance, minimumDeposit);
+                                  const cash = Math.max(0, minimumDeposit - credit);
+                                  setPaymentAmount(cash > 0 ? cash.toFixed(2) : "0");
+                                } else {
+                                  setPaymentAmount(suggestedDeposit > 0 ? suggestedDeposit.toFixed(2) : "");
+                                }
+                              }}
+                            />
+                            Apply guest credit to this reservation deposit
+                          </label>
+                        )}
+                      </div>
                     )}
                   </div>
 
@@ -729,6 +760,11 @@ export default function ReservationsManager({
                     {openEnded
                       ? `Open stays require the full first-night price (${formatETB(minimumDeposit)}). Extra nights are charged at the nightly rate and must be cleared before check-out.`
                       : `At least 50% of the room total (${formatETB(minimumDeposit)}) must be paid when the reservation is made. The remaining balance must be paid before check-in or check-out.`}
+                    {effectiveCreditToApply > 0 && (
+                      <span className="mt-2 block font-medium text-emerald-700">
+                        Guest credit applied: {formatETB(effectiveCreditToApply)}. Cash minimum now: {formatETB(cashMinimumDeposit)}.
+                      </span>
+                    )}
                   </p>
 
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

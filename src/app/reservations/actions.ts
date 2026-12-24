@@ -32,6 +32,7 @@ export type ReservationInput = {
   paymentAmount: number;
   paymentMethod: string;
   paymentTransactionRef?: string;
+  applyCreditAmount?: number;
 };
 
 export type ReservationActionResult = {
@@ -134,10 +135,10 @@ export async function createReservation(
 
     const paymentAmount = Number(input.paymentAmount);
 
-    if (!Number.isFinite(paymentAmount) || paymentAmount <= 0) {
+    if (!Number.isFinite(paymentAmount) || paymentAmount < 0) {
       return {
         success: false,
-        message: "Enter the deposit amount paid at reservation.",
+        message: "Enter a valid deposit amount.",
       };
     }
 
@@ -162,6 +163,11 @@ export async function createReservation(
         success: false,
         message: "Transaction reference must be 191 characters or fewer.",
       };
+    }
+
+    const applyCreditAmount = Number(input.applyCreditAmount ?? 0);
+    if (!Number.isFinite(applyCreditAmount) || applyCreditAmount < 0) {
+      return { success: false, message: "Invalid credit amount." };
     }
 
     const checkIn = parseDate(input.checkIn);
@@ -292,10 +298,47 @@ export async function createReservation(
         ? totalAmount
         : totalAmount.div(2);
 
-      if (new Prisma.Decimal(paymentAmount).lt(minimumDeposit)) {
+      const guestRow = await tx.guest.findUnique({ where: { id: guestId }, select: { creditBalance: true } });
+      const availableCredit = Number(guestRow?.creditBalance ?? 0);
+      const creditToApply = Math.min(Math.max(0, applyCreditAmount), availableCredit, Number(totalAmount));
+      if (applyCreditAmount > 0 && creditToApply + 0.0001 < applyCreditAmount) {
+        if (applyCreditAmount > availableCredit + 0.0001) throw new Error("INSUFFICIENT_CREDIT");
+      }
+      const cashMinimumDeposit = Math.max(0, Number(minimumDeposit) - creditToApply);
+
+      if (paymentAmount + creditToApply < Number(minimumDeposit) - 0.0001) {
         throw new Error(
-          `DEPOSIT_BELOW_MINIMUM:${minimumDeposit.toFixed(2)}:${openEnded ? "FULL" : "HALF"}`
+          `DEPOSIT_BELOW_MINIMUM:${cashMinimumDeposit.toFixed(2)}:${openEnded ? "FULL" : "HALF"}`
         );
+      }
+
+      if (paymentAmount <= 0 && creditToApply <= 0) {
+        throw new Error("DEPOSIT_BELOW_MINIMUM:0.01:HALF");
+      }
+
+      const paymentCreates: Prisma.PaymentCreateWithoutReservationInput[] = [];
+      if (creditToApply > 0) {
+        paymentCreates.push({
+          amount: new Prisma.Decimal(creditToApply.toFixed(2)),
+          method: PaymentMethod.CREDIT,
+          status: PaymentStatus.COMPLETED,
+          notes: "Applied from guest credit balance",
+        });
+      }
+      if (paymentAmount > 0) {
+        paymentCreates.push({
+          amount: new Prisma.Decimal(paymentAmount.toFixed(2)),
+          method: paymentMethod as PaymentMethod,
+          status: PaymentStatus.COMPLETED,
+          ...(paymentTransactionRef ? { transactionRef: paymentTransactionRef } : {}),
+        });
+      }
+
+      if (creditToApply > 0) {
+        await tx.guest.update({
+          where: { id: guestId },
+          data: { creditBalance: { decrement: creditToApply } },
+        });
       }
 
       return tx.reservation.create({
@@ -310,16 +353,7 @@ export async function createReservation(
           status: ReservationStatus.PENDING,
           totalAmount,
           ...(notes ? { notes } : {}),
-          payments: {
-            create: {
-              amount: paymentAmount,
-              method: paymentMethod as PaymentMethod,
-              status: PaymentStatus.COMPLETED,
-              ...(paymentTransactionRef
-                ? { transactionRef: paymentTransactionRef }
-                : {}),
-            },
-          },
+          payments: { create: paymentCreates },
         },
         select: {
           bookingCode: true,
@@ -368,6 +402,9 @@ export async function createReservation(
 
         case "GUEST_NOT_FOUND":
           return { success: false, message: "The selected guest was not found." };
+
+        case "INSUFFICIENT_CREDIT":
+          return { success: false, message: "Guest credit balance is not enough." };
 
         case "ROOM_NOT_AVAILABLE":
           return {
