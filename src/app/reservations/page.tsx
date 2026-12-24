@@ -16,10 +16,11 @@ export default async function ReservationsPage({
 }) {
   await requirePermission("reservations:view");
 
-  const page = Math.max(1, parseInt(searchParams.page ?? "1", 10));
+  const resolved = await searchParams;
+  const page = Math.max(1, parseInt(resolved.page ?? "1", 10));
   const skip = (page - 1) * PAGE_SIZE;
-  const search = (searchParams.search ?? "").trim();
-  const status = (searchParams.status ?? "ALL").toUpperCase();
+  const search = (resolved.search ?? "").trim();
+  const status = (resolved.status ?? "ALL").toUpperCase();
 
   const where: Prisma.ReservationWhereInput = {};
 

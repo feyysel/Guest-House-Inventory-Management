@@ -17,9 +17,10 @@ export default async function GuestsPage({
 }) {
   await requirePermission("guests:view");
 
-  const page = Math.max(1, parseInt(searchParams.page ?? "1", 10));
+  const resolved = await searchParams;
+  const page = Math.max(1, parseInt(resolved.page ?? "1", 10));
   const skip = (page - 1) * PAGE_SIZE;
-  const search = (searchParams.search ?? "").trim();
+  const search = (resolved.search ?? "").trim();
 
   const where: Prisma.GuestWhereInput = {};
 
