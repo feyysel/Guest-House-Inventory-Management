@@ -45,6 +45,16 @@ export async function PATCH(request: Request, { params }: Props) {
       );
     }
 
+    if (
+      existingPayment.status === "COMPLETED" &&
+      status !== "REFUNDED"
+    ) {
+      return NextResponse.json(
+        { error: "A completed payment cannot be changed unless it is being refunded." },
+        { status: 400 }
+      );
+    }
+
     const payment = await prisma.payment.update({
       where: { id },
       data: {
