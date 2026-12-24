@@ -56,6 +56,7 @@ export const PaymentMethod = {
   BANK_TRANSFER: 'BANK_TRANSFER',
   TELEBIRR: 'TELEBIRR',
   CARD: 'CARD',
+  CREDIT: 'CREDIT',
   OTHER: 'OTHER'
 } as const
 

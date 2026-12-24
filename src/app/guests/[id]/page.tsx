@@ -110,7 +110,7 @@ export default async function GuestDetailsPage({ params }: Props) {
           </p>
         </div>
 
-        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="rounded-xl border border-gray-200 bg-white p-5">
             <p className="text-sm text-gray-500">Total Reservations</p>
             <p className="mt-2 text-3xl font-bold text-gray-900">
@@ -128,6 +128,16 @@ export default async function GuestDetailsPage({ params }: Props) {
             <p className="mt-1 text-xs text-gray-500">
               Based on checked-in and checked-out reservations, not payment
               records.
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-gray-200 bg-white p-5">
+            <p className="text-sm text-gray-500">Credit Balance (Overpayment)</p>
+            <p className="mt-2 text-3xl font-bold text-emerald-700">
+              {formatMoney({ toString: () => String(guest.creditBalance ?? 0) })}
+            </p>
+            <p className="mt-1 text-xs text-gray-500">
+              Can be applied to future reservations.
             </p>
           </div>
         </div>

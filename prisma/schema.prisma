@@ -43,6 +43,7 @@ enum PaymentMethod {
   BANK_TRANSFER
   TELEBIRR
   CARD
+  CREDIT
   OTHER
 }
 
@@ -80,16 +81,17 @@ model Room {
 }
 
 model Guest {
-  id          String   @id @default(cuid())
-  firstName   String
-  lastName    String
-  email       String?
-  phone       String
-  address     String?
-  nationality String?
-  notes       String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id            String   @id @default(cuid())
+  firstName     String
+  lastName      String
+  email         String?
+  phone         String
+  address       String?
+  nationality   String?
+  notes         String?
+  creditBalance Decimal  @default(0) @db.Decimal(12, 2)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   reservations Reservation[]
 }

@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireApiPermission } from "@/lib/api-auth";
@@ -47,6 +46,7 @@ export async function GET() {
             return {
               id: reservation.id,
               bookingCode: reservation.bookingCode,
+              guestId: reservation.guestId,
               guest: {
                 firstName: reservation.guest.firstName,
                 lastName: reservation.guest.lastName,
@@ -60,6 +60,7 @@ export async function GET() {
               openEnded: reservation.openEnded,
               currentNights: billing.chargedNights,
               extraNights: billing.extraNights,
+              guestCreditBalance: Number((reservation.guest as any).creditBalance ?? 0),
             };
           }),
         };

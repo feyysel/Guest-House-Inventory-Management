@@ -20,8 +20,18 @@ export type GuestModel = runtime.Types.Result.DefaultSelection<Prisma.$GuestPayl
 
 export type AggregateGuest = {
   _count: GuestCountAggregateOutputType | null
+  _avg: GuestAvgAggregateOutputType | null
+  _sum: GuestSumAggregateOutputType | null
   _min: GuestMinAggregateOutputType | null
   _max: GuestMaxAggregateOutputType | null
+}
+
+export type GuestAvgAggregateOutputType = {
+  creditBalance: runtime.Decimal | null
+}
+
+export type GuestSumAggregateOutputType = {
+  creditBalance: runtime.Decimal | null
 }
 
 export type GuestMinAggregateOutputType = {
@@ -33,6 +43,7 @@ export type GuestMinAggregateOutputType = {
   address: string | null
   nationality: string | null
   notes: string | null
+  creditBalance: runtime.Decimal | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -46,6 +57,7 @@ export type GuestMaxAggregateOutputType = {
   address: string | null
   nationality: string | null
   notes: string | null
+  creditBalance: runtime.Decimal | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -59,11 +71,20 @@ export type GuestCountAggregateOutputType = {
   address: number
   nationality: number
   notes: number
+  creditBalance: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
+
+export type GuestAvgAggregateInputType = {
+  creditBalance?: true
+}
+
+export type GuestSumAggregateInputType = {
+  creditBalance?: true
+}
 
 export type GuestMinAggregateInputType = {
   id?: true
@@ -74,6 +95,7 @@ export type GuestMinAggregateInputType = {
   address?: true
   nationality?: true
   notes?: true
+  creditBalance?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -87,6 +109,7 @@ export type GuestMaxAggregateInputType = {
   address?: true
   nationality?: true
   notes?: true
+  creditBalance?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -100,6 +123,7 @@ export type GuestCountAggregateInputType = {
   address?: true
   nationality?: true
   notes?: true
+  creditBalance?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -143,6 +167,18 @@ export type GuestAggregateArgs<ExtArgs extends runtime.Types.Extensions.Internal
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: GuestAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: GuestSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: GuestMinAggregateInputType
@@ -173,6 +209,8 @@ export type GuestGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
   take?: number
   skip?: number
   _count?: GuestCountAggregateInputType | true
+  _avg?: GuestAvgAggregateInputType
+  _sum?: GuestSumAggregateInputType
   _min?: GuestMinAggregateInputType
   _max?: GuestMaxAggregateInputType
 }
@@ -186,9 +224,12 @@ export type GuestGroupByOutputType = {
   address: string | null
   nationality: string | null
   notes: string | null
+  creditBalance: runtime.Decimal
   createdAt: Date
   updatedAt: Date
   _count: GuestCountAggregateOutputType | null
+  _avg: GuestAvgAggregateOutputType | null
+  _sum: GuestSumAggregateOutputType | null
   _min: GuestMinAggregateOutputType | null
   _max: GuestMaxAggregateOutputType | null
 }
@@ -220,6 +261,7 @@ export type GuestWhereInput = {
   address?: Prisma.StringNullableFilter<"Guest"> | string | null
   nationality?: Prisma.StringNullableFilter<"Guest"> | string | null
   notes?: Prisma.StringNullableFilter<"Guest"> | string | null
+  creditBalance?: Prisma.DecimalFilter<"Guest"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFilter<"Guest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Guest"> | Date | string
   reservations?: Prisma.ReservationListRelationFilter
@@ -234,6 +276,7 @@ export type GuestOrderByWithRelationInput = {
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   nationality?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  creditBalance?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   reservations?: Prisma.ReservationOrderByRelationAggregateInput
@@ -251,6 +294,7 @@ export type GuestWhereUniqueInput = Prisma.AtLeast<{
   address?: Prisma.StringNullableFilter<"Guest"> | string | null
   nationality?: Prisma.StringNullableFilter<"Guest"> | string | null
   notes?: Prisma.StringNullableFilter<"Guest"> | string | null
+  creditBalance?: Prisma.DecimalFilter<"Guest"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFilter<"Guest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Guest"> | Date | string
   reservations?: Prisma.ReservationListRelationFilter
@@ -265,11 +309,14 @@ export type GuestOrderByWithAggregationInput = {
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   nationality?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  creditBalance?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.GuestCountOrderByAggregateInput
+  _avg?: Prisma.GuestAvgOrderByAggregateInput
   _max?: Prisma.GuestMaxOrderByAggregateInput
   _min?: Prisma.GuestMinOrderByAggregateInput
+  _sum?: Prisma.GuestSumOrderByAggregateInput
 }
 
 export type GuestScalarWhereWithAggregatesInput = {
@@ -284,6 +331,7 @@ export type GuestScalarWhereWithAggregatesInput = {
   address?: Prisma.StringNullableWithAggregatesFilter<"Guest"> | string | null
   nationality?: Prisma.StringNullableWithAggregatesFilter<"Guest"> | string | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"Guest"> | string | null
+  creditBalance?: Prisma.DecimalWithAggregatesFilter<"Guest"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Guest"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Guest"> | Date | string
 }
@@ -297,6 +345,7 @@ export type GuestCreateInput = {
   address?: string | null
   nationality?: string | null
   notes?: string | null
+  creditBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   reservations?: Prisma.ReservationCreateNestedManyWithoutGuestInput
@@ -311,6 +360,7 @@ export type GuestUncheckedCreateInput = {
   address?: string | null
   nationality?: string | null
   notes?: string | null
+  creditBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutGuestInput
@@ -325,6 +375,7 @@ export type GuestUpdateInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  creditBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reservations?: Prisma.ReservationUpdateManyWithoutGuestNestedInput
@@ -339,6 +390,7 @@ export type GuestUncheckedUpdateInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  creditBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutGuestNestedInput
@@ -353,6 +405,7 @@ export type GuestCreateManyInput = {
   address?: string | null
   nationality?: string | null
   notes?: string | null
+  creditBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -366,6 +419,7 @@ export type GuestUpdateManyMutationInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  creditBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -379,6 +433,7 @@ export type GuestUncheckedUpdateManyInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  creditBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -392,8 +447,13 @@ export type GuestCountOrderByAggregateInput = {
   address?: Prisma.SortOrder
   nationality?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  creditBalance?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type GuestAvgOrderByAggregateInput = {
+  creditBalance?: Prisma.SortOrder
 }
 
 export type GuestMaxOrderByAggregateInput = {
@@ -405,6 +465,7 @@ export type GuestMaxOrderByAggregateInput = {
   address?: Prisma.SortOrder
   nationality?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  creditBalance?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -418,8 +479,13 @@ export type GuestMinOrderByAggregateInput = {
   address?: Prisma.SortOrder
   nationality?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  creditBalance?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type GuestSumOrderByAggregateInput = {
+  creditBalance?: Prisma.SortOrder
 }
 
 export type GuestScalarRelationFilter = {
@@ -450,6 +516,7 @@ export type GuestCreateWithoutReservationsInput = {
   address?: string | null
   nationality?: string | null
   notes?: string | null
+  creditBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -463,6 +530,7 @@ export type GuestUncheckedCreateWithoutReservationsInput = {
   address?: string | null
   nationality?: string | null
   notes?: string | null
+  creditBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -492,6 +560,7 @@ export type GuestUpdateWithoutReservationsInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  creditBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -505,6 +574,7 @@ export type GuestUncheckedUpdateWithoutReservationsInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  creditBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -549,6 +619,7 @@ export type GuestSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   address?: boolean
   nationality?: boolean
   notes?: boolean
+  creditBalance?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   reservations?: boolean | Prisma.Guest$reservationsArgs<ExtArgs>
@@ -564,6 +635,7 @@ export type GuestSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   address?: boolean
   nationality?: boolean
   notes?: boolean
+  creditBalance?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["guest"]>
@@ -577,6 +649,7 @@ export type GuestSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   address?: boolean
   nationality?: boolean
   notes?: boolean
+  creditBalance?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["guest"]>
@@ -590,11 +663,12 @@ export type GuestSelectScalar = {
   address?: boolean
   nationality?: boolean
   notes?: boolean
+  creditBalance?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type GuestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "firstName" | "lastName" | "email" | "phone" | "address" | "nationality" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["guest"]>
+export type GuestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "firstName" | "lastName" | "email" | "phone" | "address" | "nationality" | "notes" | "creditBalance" | "createdAt" | "updatedAt", ExtArgs["result"]["guest"]>
 export type GuestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   reservations?: boolean | Prisma.Guest$reservationsArgs<ExtArgs>
   _count?: boolean | Prisma.GuestCountOutputTypeDefaultArgs<ExtArgs>
@@ -616,6 +690,7 @@ export type $GuestPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     address: string | null
     nationality: string | null
     notes: string | null
+    creditBalance: runtime.Decimal
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["guest"]>
@@ -1050,6 +1125,7 @@ export interface GuestFieldRefs {
   readonly address: Prisma.FieldRef<"Guest", 'String'>
   readonly nationality: Prisma.FieldRef<"Guest", 'String'>
   readonly notes: Prisma.FieldRef<"Guest", 'String'>
+  readonly creditBalance: Prisma.FieldRef<"Guest", 'Decimal'>
   readonly createdAt: Prisma.FieldRef<"Guest", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Guest", 'DateTime'>
 }

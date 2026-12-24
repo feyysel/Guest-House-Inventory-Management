@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
@@ -8,6 +8,7 @@ import Link from "next/link";
 type Reservation = {
   id: string;
   bookingCode: string;
+  guestId?: string;
   guest: {
     firstName: string;
     lastName: string;
@@ -21,6 +22,7 @@ type Reservation = {
   openEnded: boolean;
   currentNights: number;
   extraNights: number;
+  guestCreditBalance?: number;
 };
 
 function formatETB(amount: number) {
@@ -48,6 +50,13 @@ export default function NewPaymentPage() {
   const selectedReservation = reservations.find(
     (reservation) => reservation.id === reservationId
   );
+  const guestCredit = Number(selectedReservation?.guestCreditBalance ?? 0);
+  const isCreditMethod = method === "CREDIT";
+  const enteredAmount = Number(amount || 0);
+  const overpayAmount =
+    !isCreditMethod && status === "COMPLETED" && selectedReservation
+      ? Math.max(0, enteredAmount - selectedReservation.balance)
+      : 0;
 
 
 useEffect(() => {
@@ -145,7 +154,7 @@ async function handleSubmit(event: FormEvent<HTMLFormElement>) {
           href="/payments"
           className="text-sm text-blue-600 hover:underline"
         >
-          ← Back to Payments
+          â† Back to Payments
         </Link>
         <h1 className="mt-3 text-2xl font-bold text-gray-900">
           Record Payment
@@ -185,8 +194,8 @@ async function handleSubmit(event: FormEvent<HTMLFormElement>) {
             <option value="">Select a reservation</option>
             {reservations.map((reservation) => (
               <option key={reservation.id} value={reservation.id}>
-                {reservation.bookingCode} —{" "}
-                {reservation.guest.firstName} {reservation.guest.lastName} —{" "}
+                {reservation.bookingCode} â€”{" "}
+                {reservation.guest.firstName} {reservation.guest.lastName} â€”{" "}
                 Room {reservation.room.name}
               </option>
             ))}
@@ -197,21 +206,28 @@ async function handleSubmit(event: FormEvent<HTMLFormElement>) {
             </p>
           )}
           {selectedReservation && (
-            <p className="mt-2 text-xs text-gray-600">
-              Total {formatETB(selectedReservation.totalAmount)} · Paid{" "}
-              {formatETB(selectedReservation.amountPaid)} · Balance{" "}
-              <span className="font-semibold">
-                {formatETB(selectedReservation.balance)}
-              </span>
+            <div className="mt-2 space-y-1 text-xs text-gray-600">
+              <p>
+                Total {formatETB(selectedReservation.totalAmount)} • Paid {formatETB(selectedReservation.amountPaid)} • Balance{" "}
+                <span className="font-semibold">{formatETB(selectedReservation.balance)}</span>
+              </p>
+              <p>
+                Guest credit balance: <span className="font-semibold text-emerald-700">{formatETB(guestCredit)}</span>
+              </p>
               {selectedReservation.extraNights > 0 && (
-                <span className="mt-1 block font-medium text-amber-700">
-                  Includes {selectedReservation.extraNights} extra night
-                  {selectedReservation.extraNights === 1 ? "" : "s"} at the
-                  nightly rate
-                  {selectedReservation.openEnded ? " (open stay)" : ""}.
-                </span>
+                <p className="font-medium text-amber-700">
+                  Includes {selectedReservation.extraNights} extra night{selectedReservation.extraNights === 1 ? "" : "s"} at the nightly rate{selectedReservation.openEnded ? " (open stay)" : ""}.
+                </p>
               )}
-            </p>
+              {overpayAmount > 0 && (
+                <p className="font-medium text-blue-700">
+                  Extra {formatETB(overpayAmount)} will be saved to this guest&apos;s credit balance for a future reservation.
+                </p>
+              )}
+              {isCreditMethod && (
+                <p className="font-medium text-emerald-700">This will apply guest credit to this reservation (no cash collected).</p>
+              )}
+            </div>
           )}
         </div>
 
@@ -239,13 +255,24 @@ async function handleSubmit(event: FormEvent<HTMLFormElement>) {
             <select
               required
               value={method}
-              onChange={(event) => setMethod(event.target.value)}
+              onChange={(event) => {
+                const next = event.target.value;
+                setMethod(next);
+                if (next === "CREDIT") {
+                  setStatus("COMPLETED");
+                  if (selectedReservation) {
+                    const max = Math.min(selectedReservation.balance, guestCredit);
+                    setAmount(max > 0 ? max.toFixed(2) : "");
+                  }
+                }
+              }}
               className="w-full rounded-lg border px-3 py-2"
             >
               <option value="CASH">Cash</option>
               <option value="BANK_TRANSFER">Bank Transfer</option>
               <option value="TELEBIRR">Telebirr</option>
               <option value="CARD">Card</option>
+              <option value="CREDIT">Use Guest Credit</option>
               <option value="OTHER">Other</option>
             </select>
           </div>
@@ -258,7 +285,8 @@ async function handleSubmit(event: FormEvent<HTMLFormElement>) {
               required
               value={status}
               onChange={(event) => setStatus(event.target.value)}
-              className="w-full rounded-lg border px-3 py-2"
+              disabled={isCreditMethod}
+              className="w-full rounded-lg border px-3 py-2 disabled:bg-gray-100"
             >
               <option value="COMPLETED">Completed</option>
               <option value="PENDING">Pending</option>

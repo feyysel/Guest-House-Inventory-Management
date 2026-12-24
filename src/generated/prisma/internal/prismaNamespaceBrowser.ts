@@ -116,6 +116,7 @@ export const GuestScalarFieldEnum = {
   address: 'address',
   nationality: 'nationality',
   notes: 'notes',
+  creditBalance: 'creditBalance',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
