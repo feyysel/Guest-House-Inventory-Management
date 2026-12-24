@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 
 type Reservation = {
@@ -32,6 +32,8 @@ function formatETB(amount: number) {
 
 export default function NewPaymentPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const returnTo = searchParams.get("returnTo") || "/payments";
 
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [reservationId, setReservationId] = useState("");
@@ -122,7 +124,7 @@ async function handleSubmit(event: FormEvent<HTMLFormElement>) {
       throw new Error("The server returned an empty response.");
     }
 
-    router.push("/payments");
+    router.push(returnTo);
     router.refresh();
   } catch (err) {
     setError(
