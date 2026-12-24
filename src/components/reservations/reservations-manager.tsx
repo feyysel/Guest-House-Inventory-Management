@@ -158,19 +158,29 @@ export default function ReservationsManager({
 
   const filteredReservations = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return reservations.filter((reservation) => {
-      const matchesSearch =
-        !q ||
-        [
-          reservation.bookingCode,
-          reservation.guestName,
-          reservation.phone,
-          reservation.roomNumber,
-          reservation.status,
-        ].some((value) => String(value).toLowerCase().includes(q));
-      const matchesStatus = statusFilter === "ALL" || reservation.status === statusFilter;
-      return matchesSearch && matchesStatus;
-    });
+    const statusPriority: Record<string, number> = {
+      CHECKED_IN: 0,
+      CONFIRMED: 1,
+      PENDING: 2,
+      CHECKED_OUT: 3,
+      CANCELLED: 4,
+      NO_SHOW: 5,
+    };
+    return reservations
+      .filter((reservation) => {
+        const matchesSearch =
+          !q ||
+          [
+            reservation.bookingCode,
+            reservation.guestName,
+            reservation.phone,
+            reservation.roomNumber,
+            reservation.status,
+          ].some((value) => String(value).toLowerCase().includes(q));
+        const matchesStatus = statusFilter === "ALL" || reservation.status === statusFilter;
+        return matchesSearch && matchesStatus;
+      })
+      .sort((a, b) => (statusPriority[a.status] ?? 9) - (statusPriority[b.status] ?? 9));
   }, [reservations, search, statusFilter]);
 
   const totalCount = filteredReservations.length;
