@@ -8,7 +8,7 @@ import { requirePermission } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
 
 export default async function GuestsPage({
   searchParams,
