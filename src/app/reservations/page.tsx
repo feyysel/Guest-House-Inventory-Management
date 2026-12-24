@@ -12,7 +12,7 @@ const PAGE_SIZE = 10;
 export default async function ReservationsPage({
   searchParams,
 }: {
-  searchParams: { page?: string; search?: string; status?: string };
+  searchParams: Promise<{ page?: string; search?: string; status?: string }>;
 }) {
   await requirePermission("reservations:view");
 

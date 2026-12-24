@@ -13,7 +13,7 @@ const PAGE_SIZE = 10;
 export default async function GuestsPage({
   searchParams,
 }: {
-  searchParams: { page?: string; search?: string };
+  searchParams: Promise<{ page?: string; search?: string }>;
 }) {
   await requirePermission("guests:view");
 
@@ -33,7 +33,7 @@ export default async function GuestsPage({
     ];
   }
 
-  const [guests, totalCount] = await Promise.all([
+  const [guests, totalCount, guestsWithReservationsCount] = await Promise.all([
     prisma.guest.findMany({
       where,
       orderBy: { createdAt: "desc" },
@@ -48,6 +48,7 @@ export default async function GuestsPage({
       skip,
     }),
     prisma.guest.count({ where }),
+    prisma.guest.count({ where: { ...where, reservations: { some: {} } } }),
   ]);
 
   const guestsWithCounts = guests.map((guest) => ({
@@ -103,7 +104,7 @@ export default async function GuestsPage({
           <div className="rounded-xl border border-gray-200 bg-white p-5">
             <p className="text-sm text-gray-500">Guests With Reservations</p>
             <p className="mt-2 text-3xl font-bold text-gray-900">
-              {guestsWithCounts.filter((g) => g.reservationCount > 0).length}
+              {guestsWithReservationsCount}
             </p>
           </div>
         </div>

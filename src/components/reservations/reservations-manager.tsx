@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState, useTransition } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   createReservation,
@@ -110,12 +110,35 @@ export default function ReservationsManager({
   statusFilter: statusFilterProp,
 }: Props) {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const dispatch = useAppDispatch();
   const reservations = initialReservations;
 
   const [isPending, startTransition] = useTransition();
   const [message, setMessage] = useState("");
   const [messageSuccess, setMessageSuccess] = useState(false);
+  const [searchValue, setSearchValue] = useState(searchProp);
+
+  useEffect(() => {
+    setSearchValue(searchProp);
+  }, [searchProp]);
+
+  useEffect(() => {
+    const handle = setTimeout(() => {
+      if (searchValue === searchProp) return;
+      const params = new URLSearchParams(searchParams.toString());
+      if (searchValue.trim()) params.set("search", searchValue.trim());
+      else params.delete("search");
+      params.set("page", "1");
+      if (statusFilterProp && statusFilterProp !== "ALL") params.set("status", statusFilterProp);
+      else params.delete("status");
+      startTransition(() => {
+        router.replace(`${pathname}?${params.toString()}`);
+      });
+    }, 350);
+    return () => clearTimeout(handle);
+  }, [searchValue, searchProp, statusFilterProp, searchParams, pathname, router]);
 
   const showForm = useAppSelector(
     (state) => state.ui.reservationFormOpen
@@ -149,25 +172,25 @@ export default function ReservationsManager({
     dispatch(setReservationFormOpen(value));
 
   const buildUrl = (page: number, searchValue: string, statusValue: string) => {
-    const params = new URLSearchParams();
+    const params = new URLSearchParams(searchParams.toString());
     params.set("page", String(page));
-    if (searchValue) params.set("search", searchValue);
-    if (statusValue && statusValue !== "ALL") {
-      params.set("status", statusValue);
-    }
-    return `/reservations?${params.toString()}`;
-  };
-
-  const handleSearchChange = (value: string) => {
-    router.push(buildUrl(1, value, statusFilterProp || "ALL"));
+    if (searchValue.trim()) params.set("search", searchValue.trim());
+    else params.delete("search");
+    if (statusValue && statusValue !== "ALL") params.set("status", statusValue);
+    else params.delete("status");
+    return `${pathname}?${params.toString()}`;
   };
 
   const handleStatusFilterChange = (value: string) => {
-    router.push(buildUrl(1, searchProp, value || "ALL"));
+    startTransition(() => {
+      router.replace(buildUrl(1, searchProp, value || "ALL"));
+    });
   };
 
   const handlePageChange = (nextPage: number) => {
-    router.push(buildUrl(nextPage, searchProp, statusFilterProp || "ALL"));
+    startTransition(() => {
+      router.replace(buildUrl(nextPage, searchProp, statusFilterProp || "ALL"));
+    });
   };
 
   const updateDraft = (patch: Partial<ReservationDraft>) =>
@@ -808,8 +831,8 @@ export default function ReservationsManager({
             <div className="flex flex-col gap-3 sm:flex-row">
               <input
                 type="search"
-                value={searchProp}
-                onChange={(event) => handleSearchChange(event.target.value)}
+                value={searchValue}
+                onChange={(event) => setSearchValue(event.target.value)}
                 placeholder="Search guest, phone, booking..."
                 className="min-w-0 rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100 sm:w-72"
               />
@@ -1029,38 +1052,41 @@ export default function ReservationsManager({
         {totalPages > 1 && (
           <nav className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between p-4 border-t border-slate-200">
             <div className="text-sm text-slate-500">
-              Page {currentPage} of {totalPages}
+              Page {currentPage} of {totalPages}{isPending ? " • Updating..." : ""}
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <button
-                onClick={() =>
-                  currentPage > 1 && handlePageChange(currentPage - 1)
-                }
-                disabled={currentPage === 1}
+                onClick={() => currentPage > 1 && handlePageChange(currentPage - 1)}
+                disabled={currentPage === 1 || isPending}
                 className="rounded-xl border border-slate-200 px-4 py-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Prev
               </button>
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                (pageNum) => (
-                  <button
-                    key={pageNum}
-                    onClick={() => handlePageChange(pageNum)}
-                    className={`rounded-xl px-4 py-2 text-sm font-medium ${
-                      pageNum === currentPage
-                        ? "bg-teal-700 text-white"
-                        : "border border-slate-200 text-slate-700 hover:bg-slate-50"
-                    }`}
-                  >
-                    {pageNum}
-                  </button>
-                )
-              )}
+              {Array.from({ length: totalPages }, (_, i) => i + 1)
+                .filter((pageNum) => pageNum === 1 || pageNum === totalPages || Math.abs(pageNum - currentPage) <= 2)
+                .map((pageNum, idx, arr) => {
+                  const prev = arr[idx - 1];
+                  const showGap = prev && pageNum - prev > 1;
+                  return (
+                    <span key={pageNum} className="flex items-center gap-2">
+                      {showGap && <span className="px-1 text-slate-400">…</span>}
+                      <button
+                        onClick={() => handlePageChange(pageNum)}
+                        disabled={isPending}
+                        className={`rounded-xl px-4 py-2 text-sm font-medium ${
+                          pageNum === currentPage
+                            ? "bg-teal-700 text-white"
+                            : "border border-slate-200 text-slate-700 hover:bg-slate-50"
+                        }`}
+                      >
+                        {pageNum}
+                      </button>
+                    </span>
+                  );
+                })}
               <button
-                onClick={() =>
-                  currentPage < totalPages && handlePageChange(currentPage + 1)
-                }
-                disabled={currentPage === totalPages}
+                onClick={() => currentPage < totalPages && handlePageChange(currentPage + 1)}
+                disabled={currentPage === totalPages || isPending}
                 className="rounded-xl border border-slate-200 px-4 py-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Next
