@@ -161,7 +161,25 @@ export default async function PaymentDetailsPage({ params }: Props) {
         </div>
       </section>
 
-      <section className="rounded-xl border bg-white p-6 print:border-black print:shadow-none">
+      <section className={`rounded-xl border bg-white p-6 print:border-black print:shadow-none relative ${
+        payment.status === "REFUNDED" ? "receipt-expired" : ""
+      }`}>
+        {payment.status === "REFUNDED" && (
+          <div className="receipt-stamp absolute inset-0 flex items-center justify-center pointer-events-none print:absolute print:inset-0 print:flex print:items-center print:justify-center print:pointer-events-none z-50">
+            <div className="relative flex flex-col items-center justify-center">
+              <svg className="w-48 h-48 print:w-48 print:h-48" viewBox="0 0 200 200" fill="none" stroke="currentColor" strokeWidth="4">
+                <rect x="10" y="10" width="180" height="180" rx="8" strokeDasharray="8 8" />
+                <path d="M 20 20 L 180 180 M 180 20 L 20 180" />
+              </svg>
+              <div className="mt-4 text-4xl font-black text-red-600 print:text-red-600 tracking-wider rotate-3 print:rotate-3 opacity-80 print:opacity-80">
+                EXPIRED
+              </div>
+              <div className="mt-1 text-xl font-semibold text-red-600 print:text-red-600 tracking-widest">
+                REFUNDED PAYMENT
+              </div>
+            </div>
+          </div>
+        )}
         <div className="flex items-start justify-between gap-4 border-b border-gray-200 pb-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Receipt</p>
