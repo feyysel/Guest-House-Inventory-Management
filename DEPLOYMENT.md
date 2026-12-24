@@ -1,6 +1,4 @@
-﻿# Deployment Guide (Reusable Product / One Customer per Install)
-
-This app is designed for **one guesthouse per installation** (one app instance + one PostgreSQL database).
+﻿# Deployment Guide
 
 ## Option A — Windows server / PC (simple)
 
@@ -55,15 +53,4 @@ Run migrations on deploy:
 npx prisma migrate deploy
 ```
 
-## Per-customer checklist
 
-- New DB + new `DATABASE_URL`
-- New `SESSION_SECRET`
-- Run migrations
-- Clean seed / first-run setup
-- Set guesthouse name/currency in Settings
-- Replace logo files if needed:
-  - `public/guesthouse-logo.jpg` (UI logo)
-  - `src/app/icon.jpg` (browser icon)
-- Configure backups
-- Enable HTTPS

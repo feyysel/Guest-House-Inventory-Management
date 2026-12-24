@@ -1,4 +1,4 @@
-# Guesthouse Management System
+﻿# Guesthouse Management System
 
 A reusable guesthouse management app (single property per installation) built with Next.js, Prisma, and PostgreSQL.
 
@@ -6,7 +6,6 @@ It includes rooms, reservations, guests, payments, expenses, reports/dashboard, 
 
 ## What this product is (and is not)
 
-- **Reusable product, one customer per installation**: deploy one app + one database per guesthouse.
 - **Not SaaS / not multi-tenant**: data is isolated by deployment (separate DB), not by tenant IDs inside one shared database.
 
 ## Requirements
@@ -87,9 +86,9 @@ If you used demo seed for testing, delete/disable demo users and change password
 
 ## Roles & access
 
-- **Administrator** — full access, including staff accounts and deletions.
-- **Manager** — daily operations, payments, expenses, reports, and settings.
-- **Receptionist** — rooms, reservations, guests, and payments.
+- **Administrator** â€” full access, including staff accounts and deletions.
+- **Manager** â€” daily operations, payments, expenses, reports, and settings.
+- **Receptionist** â€” rooms, reservations, guests, and payments.
 
 ## Environment variables
 
@@ -97,8 +96,8 @@ See `.env.example` for the full list.
 
 | Variable | Required | Notes |
 |---|---|---|
-| `DATABASE_URL` | Yes | PostgreSQL connection string (per-customer DB). |
-| `SESSION_SECRET` | Yes in production | Random 32+ chars. Use a unique value per customer. |
+| `DATABASE_URL` | Yes | PostgreSQL connection string. |
+| `SESSION_SECRET` | Yes in production | Random 32+ chars. |
 | `REDIS_URL` | No | Optional cache. App works without it. |
 | `GUESTHOUSE_NAME` | No | Used by clean seed for initial settings name. |
 | `GUESTHOUSE_CURRENCY` | No | Used by clean seed (default `ETB`). |
@@ -146,7 +145,6 @@ psql "$DATABASE_URL" < backup.sql
 
 ## Production checklist
 
-- Unique `DATABASE_URL` and `SESSION_SECRET` per customer.
 - HTTPS enabled (secure session cookies).
 - Demo accounts removed/disabled (if demo seed was used).
 - `npx prisma migrate deploy` run successfully.
@@ -156,9 +154,9 @@ psql "$DATABASE_URL" < backup.sql
 
 ## Docs
 
-- `docs/FRESH_INSTALL_AND_QA.md` — fresh install + QA checklist
-- `docs/OPERATIONS.md` — logging, monitoring, backups
-- `DEPLOYMENT.md` — deployment guide
+- `docs/FRESH_INSTALL_AND_QA.md` â€” fresh install + QA checklist
+- `docs/OPERATIONS.md` â€” logging, monitoring, backups
+- `DEPLOYMENT.md` â€” deployment guide
 
 ## Scripts
 
@@ -179,5 +177,6 @@ psql "$DATABASE_URL" < backup.sql
 
 ---
 
-� 2026 Guest House Management System. Powered by **BFORA CREATIVE**.
+ï¿½ 2026 Guest House Management System. Powered by **BFORA CREATIVE**.
+
 

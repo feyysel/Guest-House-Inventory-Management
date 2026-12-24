@@ -1493,6 +1493,68 @@ a.property-selector:hover {
   letter-spacing: 0.04em;
 }
 
+/* Connection status indicator */
+.connection-status-wrap { position: relative; }
+.connection-indicator {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 38px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid #dbe3ef; background: #fff; color: #64748b;
+  font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.connection-indicator:hover { border-color: #bfd0e6; background: #f8fafc; }
+.connection-indicator.is-online { color: #15803d; border-color: #cde7d6; background: #f4fbf7; }
+.connection-indicator.is-offline { color: #b45309; border-color: #f2d9a6; background: #fffaf0; }
+.connection-indicator-label { display: none; }
+@media (min-width: 1100px) { .connection-indicator-label { display: inline; } }
+.connection-badge {
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  background: #dc2626; color: #fff; font-size: 10px; line-height: 18px; text-align: center;
+}
+.connection-panel {
+  position: absolute; top: calc(100% + 10px); right: 0; width: min(360px, calc(100vw - 32px));
+  background: #fff; border: 1px solid #dbe3ef; border-radius: 14px;
+  box-shadow: 0 16px 40px rgba(15,23,42,.12); padding: 14px; z-index: 50;
+}
+.connection-panel-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+.connection-panel-head strong { font-size: 14px; color: #1f2937; }
+.connection-panel-close { border:none; background:transparent; color:#64748b; font-size:20px; line-height:1; cursor:pointer; }
+.connection-panel-note { margin:0 0 10px; font-size:12px; line-height:1.5; color:#475569; }
+.connection-panel-note.warn { color:#9a6700; }
+.connection-panel-note.ok { color:#166534; }
+.connection-panel-actions { display:flex; gap:8px; margin-bottom:10px; }
+.connection-btn {
+  display:inline-flex; align-items:center; gap:6px; padding:8px 10px; border-radius:8px;
+  border:1px solid #cfe0fb; background:#eef5ff; color:#1759c1; font-size:12px; font-weight:700; cursor:pointer;
+}
+.connection-btn:hover { background:#e6f0ff; }
+.connection-btn:disabled { opacity:.55; cursor:not-allowed; }
+.connection-btn.secondary { background:#fff; border-color:#dbe3ef; color:#475569; }
+.connection-queue-list { list-style:none; margin:0; padding:0; max-height:220px; overflow:auto; display:flex; flex-direction:column; gap:8px; }
+.connection-queue-item { padding:9px 10px; border:1px solid #e6ebf2; border-radius:10px; background:#fafcff; }
+.connection-queue-item.failed { border-color:#f1d2d2; background:#fff8f8; }
+.connection-queue-item.syncing { border-color:#cfe0fb; background:#f5f9ff; }
+.connection-queue-main { display:flex; align-items:center; gap:8px; font-size:12px; color:#334155; font-weight:600; }
+.connection-queue-label { flex:1; }
+.connection-queue-meta { display:flex; gap:8px; align-items:center; margin-top:5px; font-size:11px; color:#64748b; }
+.connection-queue-status { text-transform:capitalize; }
+.connection-queue-remove { margin-left:auto; border:none; background:transparent; color:#dc2626; font-size:11px; cursor:pointer; padding:0; }
+.connection-queue-error { margin:6px 0 0; font-size:11px; color:#b91c1c; line-height:1.45; }
+.connection-empty { display:flex; align-items:center; gap:8px; margin:0; font-size:12px; color:#64748b; padding:8px 0; }
+.connection-panel-hint { margin:10px 0 0; font-size:11px; line-height:1.5; color:#7b8798; }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+[data-theme="dark"] .connection-indicator { background:#182235; border-color:#30405a; color:#aab8cc; }
+[data-theme="dark"] .connection-indicator.is-online { background:#11261b; border-color:#24543a; color:#7dd3a0; }
+[data-theme="dark"] .connection-indicator.is-offline { background:#2a2112; border-color:#6a5220; color:#f2c36a; }
+[data-theme="dark"] .connection-panel { background:#162033; border-color:#30405a; }
+[data-theme="dark"] .connection-panel-head strong { color:#edf3fb; }
+[data-theme="dark"] .connection-panel-note { color:#b7c6da; }
+[data-theme="dark"] .connection-queue-item { background:#121b2a; border-color:#2d3c54; }
+[data-theme="dark"] .connection-queue-main { color:#e5edf8; }
+[data-theme="dark"] .connection-queue-meta, [data-theme="dark"] .connection-empty, [data-theme="dark"] .connection-panel-hint { color:#9fb0c7; }
+[data-theme="dark"] .connection-btn { background:#172a45; border-color:#2f4f7a; color:#9bc0ff; }
+[data-theme="dark"] .connection-btn.secondary { background:#182235; border-color:#30405a; color:#c7d5e8; }
+
 .placeholder-page {
   display: flex;
   min-height: 390px;

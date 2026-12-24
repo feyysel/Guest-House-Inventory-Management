@@ -16,15 +16,17 @@ type SendSmsResult = {
  * Sends an SMS using a configurable HTTP gateway.
  *
  * Configuration (env):
- * - SMS_WEBHOOK_URL: URL that accepts a POST request to send an SMS.
+ * - SMS_WEBHOOK_URL: URL that accepts the SMS request (required to send).
  * - SMS_WEBHOOK_AUTH: optional value for the Authorization header.
  * - SMS_FROM: optional sender name/number passed to the gateway.
+ * - SMS_WEBHOOK_METHOD: "POST" (default, JSON body) or "GET" (query params).
  *
- * The webhook receives JSON: { to, message, from }.
- * It should return a 2xx status on success.
+ * POST (default) sends JSON: { to, message, from }.
+ * GET sends query params: to, message, from.
+ * The gateway should return a 2xx status on success.
  *
  * If no gateway is configured, the message is logged and the send is skipped
- * (so check-in still succeeds in development).
+ * (so check-in still succeeds).
  */
 export async function sendSms(input: SendSmsInput): Promise<SendSmsResult> {
   const to = normalizePhone(input.to);
@@ -40,6 +42,9 @@ export async function sendSms(input: SendSmsInput): Promise<SendSmsResult> {
   const url = process.env.SMS_WEBHOOK_URL?.trim();
   const auth = process.env.SMS_WEBHOOK_AUTH?.trim();
   const from = process.env.SMS_FROM?.trim() || undefined;
+  const method = (process.env.SMS_WEBHOOK_METHOD?.trim().toUpperCase() === "GET" ? "GET" : "POST") as
+    | "GET"
+    | "POST";
 
   if (!url) {
     console.warn(
@@ -55,15 +60,30 @@ export async function sendSms(input: SendSmsInput): Promise<SendSmsResult> {
   }
 
   try {
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(auth ? { Authorization: auth } : {}),
-      },
-      body: JSON.stringify({ to, message, ...(from ? { from } : {}) }),
-      cache: "no-store",
-    });
+    let response: Response;
+    if (method === "GET") {
+      const endpoint = new URL(url);
+      endpoint.searchParams.set("to", to);
+      endpoint.searchParams.set("message", message);
+      if (from) endpoint.searchParams.set("from", from);
+      response = await fetch(endpoint.toString(), {
+        method: "GET",
+        headers: {
+          ...(auth ? { Authorization: auth } : {}),
+        },
+        cache: "no-store",
+      });
+    } else {
+      response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(auth ? { Authorization: auth } : {}),
+        },
+        body: JSON.stringify({ to, message, ...(from ? { from } : {}) }),
+        cache: "no-store",
+      });
+    }
 
     if (!response.ok) {
       const body = await safeReadBody(response);

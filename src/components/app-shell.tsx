@@ -30,6 +30,7 @@ import {
   settingsNavItem,
 } from "@/lib/permissions";
 import ThemeToggle from "@/components/theme-toggle";
+import ConnectionStatus from "@/components/connection-status";
 import { setSidebarOpen, useAppDispatch, useAppSelector } from "@/store";
 
 const iconByHref: Record<string, typeof LayoutDashboard> = {
@@ -322,6 +323,7 @@ export default function AppShell({
                 <span>{guesthouseName}</span>
               </div>
             )}
+            <ConnectionStatus />
             <ThemeToggle />
             <Link
               href="/reservations"
