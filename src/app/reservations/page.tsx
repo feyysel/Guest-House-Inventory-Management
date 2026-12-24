@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function ReservationsPage() {
   await requirePermission("reservations:view");
 
-  const [databaseReservations, databaseRooms] =
+  const [databaseReservations, databaseRooms, guests] =
     await Promise.all([
       prisma.reservation.findMany({
         include: {
@@ -25,6 +25,17 @@ export default async function ReservationsPage() {
       }),
       prisma.room.findMany({
         orderBy: { roomNumber: "asc" },
+      }),
+      prisma.guest.findMany({
+        orderBy: { updatedAt: "desc" },
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          phone: true,
+          email: true,
+          creditBalance: true,
+        },
       }),
     ]);
 
@@ -108,6 +119,14 @@ export default async function ReservationsPage() {
       ].join("#")}
       initialReservations={reservations}
       rooms={rooms}
+      guests={guests.map((g) => ({
+        id: g.id,
+        firstName: g.firstName,
+        lastName: g.lastName,
+        phone: g.phone,
+        email: g.email,
+        creditBalance: Number(g.creditBalance ?? 0),
+      }))}
     />
   );
 }

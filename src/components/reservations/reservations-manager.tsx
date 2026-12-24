@@ -57,9 +57,19 @@ type Room = {
   bookings: { checkIn: string; checkOut: string }[];
 };
 
+type ExistingGuest = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  email: string | null;
+  creditBalance: number;
+};
+
 type Props = {
   initialReservations: Reservation[];
   rooms: Room[];
+  guests: ExistingGuest[];
 };
 
 const statusLabels: Record<ReservationStatus, string> = {
@@ -98,6 +108,7 @@ function isRoomBookable(room: Room, checkIn: string, checkOut: string) {
 export default function ReservationsManager({
   initialReservations,
   rooms,
+  guests,
 }: Props) {
   const router = useRouter();
   const dispatch = useAppDispatch();
@@ -110,6 +121,8 @@ export default function ReservationsManager({
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
+  const [selectedGuestId, setSelectedGuestId] = useState("");
+  const selectedExistingGuest = guests.find((g) => g.id === selectedGuestId);
 
   const showForm = useAppSelector(
     (state) => state.ui.reservationFormOpen
@@ -295,6 +308,7 @@ export default function ReservationsManager({
 
   function resetForm() {
     dispatch(resetReservationDraft());
+    setSelectedGuestId("");
 
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
@@ -314,6 +328,7 @@ export default function ReservationsManager({
 
     startTransition(async () => {
       const result = await createReservation({
+        guestId: selectedGuestId || undefined,
         firstName,
         lastName,
         phone,
@@ -478,6 +493,40 @@ export default function ReservationsManager({
                   <h3 className="mb-3 text-sm font-semibold text-slate-700">
                     Guest information
                   </h3>
+
+                  <div className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <label className="text-sm font-medium text-slate-700">
+                      Returning guest (optional)
+                      <select
+                        value={selectedGuestId}
+                        onChange={(event) => {
+                          const id = event.target.value;
+                          setSelectedGuestId(id);
+                          const g = guests.find((x) => x.id === id);
+                          if (g) {
+                            setFirstName(g.firstName);
+                            setLastName(g.lastName);
+                            setPhone(g.phone);
+                            setEmail(g.email ?? "");
+                          }
+                        }}
+                        className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                      >
+                        <option value="">New guest</option>
+                        {guests.map((g) => (
+                          <option key={g.id} value={g.id}>
+                            {g.firstName} {g.lastName} — {g.phone}{g.creditBalance > 0 ? ` (Credit: ETB ${g.creditBalance.toFixed(2)})` : ""}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {selectedExistingGuest && (
+                      <p className="mt-2 text-xs text-slate-600">
+                        Using existing guest record. Credit balance: <span className="font-semibold text-emerald-700">ETB {selectedExistingGuest.creditBalance.toFixed(2)}</span>
+                        {selectedExistingGuest.creditBalance > 0 ? " (can be applied on the payment page after creating the reservation)." : ""}
+                      </p>
+                    )}
+                  </div>
 
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <label className="text-sm font-medium text-slate-700">

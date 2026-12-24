@@ -17,6 +17,7 @@ import { getGuesthouseSettings } from "@/lib/settings";
 import { sendSms } from "@/lib/sms";
 
 export type ReservationInput = {
+  guestId?: string;
   firstName: string;
   lastName: string;
   phone: string;
@@ -245,14 +246,46 @@ export async function createReservation(
         throw new Error("DATES_UNAVAILABLE");
       }
 
-      const guest = await tx.guest.create({
-        data: {
-          firstName,
-          lastName,
-          phone,
-          ...(email ? { email } : {}),
-        },
-      });
+      let guestId = input.guestId?.trim() || "";
+      if (guestId) {
+        const existingGuest = await tx.guest.findUnique({ where: { id: guestId }, select: { id: true } });
+        if (!existingGuest) {
+          throw new Error("GUEST_NOT_FOUND");
+        }
+      } else {
+        // Reuse existing guest by matching phone (and name) to avoid duplicates.
+        const existingGuest = await tx.guest.findFirst({
+          where: {
+            phone,
+            firstName: { equals: firstName, mode: "insensitive" },
+            lastName: { equals: lastName, mode: "insensitive" },
+          },
+          select: { id: true },
+        });
+
+        if (existingGuest) {
+          guestId = existingGuest.id;
+          await tx.guest.update({
+            where: { id: guestId },
+            data: {
+              firstName,
+              lastName,
+              phone,
+              email: email ?? undefined,
+            },
+          });
+        } else {
+          const guest = await tx.guest.create({
+            data: {
+              firstName,
+              lastName,
+              phone,
+              ...(email ? { email } : {}),
+            },
+          });
+          guestId = guest.id;
+        }
+      }
 
       const totalAmount = room.pricePerNight.mul(nights);
       const minimumDeposit = openEnded
@@ -267,7 +300,7 @@ export async function createReservation(
 
       return tx.reservation.create({
         data: {
-          guestId: guest.id,
+          guestId,
           roomId: room.id,
           checkIn,
           checkOut,
@@ -332,6 +365,9 @@ export async function createReservation(
       switch (error.message) {
         case "ROOM_NOT_FOUND":
           return { success: false, message: "The selected room was not found." };
+
+        case "GUEST_NOT_FOUND":
+          return { success: false, message: "The selected guest was not found." };
 
         case "ROOM_NOT_AVAILABLE":
           return {
