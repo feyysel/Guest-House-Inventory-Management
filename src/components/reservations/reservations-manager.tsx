@@ -12,8 +12,6 @@ import {
   resetReservationDraft,
   setReservationDraft,
   setReservationFormOpen,
-  setReservationSearch,
-  setReservationStatusFilter,
   type ReservationDraft,
   useAppDispatch,
   useAppSelector,
@@ -62,6 +60,11 @@ type Room = {
 type Props = {
   initialReservations: Reservation[];
   rooms: Room[];
+  totalPages: number;
+  currentPage: number;
+  totalCount: number;
+  search: string;
+  statusFilter: string;
 };
 
 const statusLabels: Record<ReservationStatus, string> = {
@@ -100,6 +103,11 @@ function isRoomBookable(room: Room, checkIn: string, checkOut: string) {
 export default function ReservationsManager({
   initialReservations,
   rooms,
+  totalPages,
+  currentPage,
+  totalCount,
+  search: searchProp,
+  statusFilter: statusFilterProp,
 }: Props) {
   const router = useRouter();
   const dispatch = useAppDispatch();
@@ -109,10 +117,6 @@ export default function ReservationsManager({
   const [message, setMessage] = useState("");
   const [messageSuccess, setMessageSuccess] = useState(false);
 
-  const search = useAppSelector((state) => state.ui.reservationSearch);
-  const statusFilter = useAppSelector(
-    (state) => state.ui.reservationStatusFilter
-  );
   const showForm = useAppSelector(
     (state) => state.ui.reservationFormOpen
   );
@@ -141,12 +145,30 @@ export default function ReservationsManager({
   const paymentMethod = draft.paymentMethod;
   const paymentTransactionRef = draft.paymentTransactionRef;
 
-  const setSearch = (value: string) =>
-    dispatch(setReservationSearch(value));
-  const setStatusFilter = (value: string) =>
-    dispatch(setReservationStatusFilter(value));
   const setShowForm = (value: boolean) =>
     dispatch(setReservationFormOpen(value));
+
+  const buildUrl = (page: number, searchValue: string, statusValue: string) => {
+    const params = new URLSearchParams();
+    params.set("page", String(page));
+    if (searchValue) params.set("search", searchValue);
+    if (statusValue && statusValue !== "ALL") {
+      params.set("status", statusValue);
+    }
+    return `/reservations?${params.toString()}`;
+  };
+
+  const handleSearchChange = (value: string) => {
+    router.push(buildUrl(1, value, statusFilterProp || "ALL"));
+  };
+
+  const handleStatusFilterChange = (value: string) => {
+    router.push(buildUrl(1, searchProp, value || "ALL"));
+  };
+
+  const handlePageChange = (nextPage: number) => {
+    router.push(buildUrl(nextPage, searchProp, statusFilterProp || "ALL"));
+  };
 
   const updateDraft = (patch: Partial<ReservationDraft>) =>
     dispatch(setReservationDraft(patch));
@@ -258,24 +280,7 @@ export default function ReservationsManager({
     }
   }
 
-  const filteredReservations = useMemo(() => {
-    const query = search.trim().toLowerCase();
-
-    return reservations.filter((reservation) => {
-      const matchesSearch =
-        !query ||
-        reservation.guestName.toLowerCase().includes(query) ||
-        reservation.phone.toLowerCase().includes(query) ||
-        reservation.bookingCode.toLowerCase().includes(query) ||
-        reservation.roomNumber.toLowerCase().includes(query);
-
-      const matchesStatus =
-        statusFilter === "ALL" ||
-        reservation.status === statusFilter;
-
-      return matchesSearch && matchesStatus;
-    });
-  }, [reservations, search, statusFilter]);
+  const displayedReservations = reservations;
 
   const pendingCount = reservations.filter(
     (reservation) => reservation.status === "PENDING"
@@ -337,12 +342,7 @@ export default function ReservationsManager({
     });
   }
 
-  // Keep the list synchronized with refreshed server data.
-  // The server page is the source of truth after a refresh.
-  const displayedReservations = filteredReservations;
-
-  
-function handleStatusUpdate(
+  function handleStatusUpdate(
   reservationId: string,
   nextStatus: ReservationStatus
 ) {
@@ -800,22 +800,25 @@ function handleStatusUpdate(
             <div>
               <h2 className="text-lg font-bold">All reservations</h2>
               <p className="mt-1 text-sm text-slate-500">
-                {displayedReservations.length} booking(s) found
+                Showing page {currentPage} of {totalPages} (
+                {totalCount} total booking{totalCount === 1 ? "" : "s"})
               </p>
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row">
               <input
                 type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
+                value={searchProp}
+                onChange={(event) => handleSearchChange(event.target.value)}
                 placeholder="Search guest, phone, booking..."
                 className="min-w-0 rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100 sm:w-72"
               />
 
               <select
-                value={statusFilter}
-                onChange={(event) => setStatusFilter(event.target.value)}
+                value={statusFilterProp || "ALL"}
+                onChange={(event) =>
+                  handleStatusFilterChange(event.target.value)
+                }
                 className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-teal-600"
               >
                 <option value="ALL">All statuses</option>
@@ -1022,6 +1025,49 @@ function handleStatusUpdate(
             </div>
           )}
         </section>
+
+        {totalPages > 1 && (
+          <nav className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between p-4 border-t border-slate-200">
+            <div className="text-sm text-slate-500">
+              Page {currentPage} of {totalPages}
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() =>
+                  currentPage > 1 && handlePageChange(currentPage - 1)
+                }
+                disabled={currentPage === 1}
+                className="rounded-xl border border-slate-200 px-4 py-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Prev
+              </button>
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                (pageNum) => (
+                  <button
+                    key={pageNum}
+                    onClick={() => handlePageChange(pageNum)}
+                    className={`rounded-xl px-4 py-2 text-sm font-medium ${
+                      pageNum === currentPage
+                        ? "bg-teal-700 text-white"
+                        : "border border-slate-200 text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    {pageNum}
+                  </button>
+                )
+              )}
+              <button
+                onClick={() =>
+                  currentPage < totalPages && handlePageChange(currentPage + 1)
+                }
+                disabled={currentPage === totalPages}
+                className="rounded-xl border border-slate-200 px-4 py-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Next
+              </button>
+            </div>
+          </nav>
+        )}
 
         <p className="text-center text-xs text-slate-400">
           {guesthouseName} · Guest House Management System

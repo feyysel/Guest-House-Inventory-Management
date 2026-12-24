@@ -1,4 +1,5 @@
 
+import { Prisma, ReservationStatus } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { calculateStayBilling } from "@/lib/reservation-billing";
 import ReservationsManager from "@/components/reservations/reservations-manager";
@@ -6,12 +7,39 @@ import { requirePermission } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
-export default async function ReservationsPage() {
+const PAGE_SIZE = 20;
+
+export default async function ReservationsPage({
+  searchParams,
+}: {
+  searchParams: { page?: string; search?: string; status?: string };
+}) {
   await requirePermission("reservations:view");
 
-  const [databaseReservations, databaseRooms, databaseActiveBookings] =
+  const page = Math.max(1, parseInt(searchParams.page ?? "1", 10));
+  const skip = (page - 1) * PAGE_SIZE;
+  const search = (searchParams.search ?? "").trim();
+  const status = (searchParams.status ?? "ALL").toUpperCase();
+
+  const where: Prisma.ReservationWhereInput = {};
+
+  if (search) {
+    where.OR = [
+      { bookingCode: { contains: search, mode: "insensitive" } },
+      { guest: { firstName: { contains: search, mode: "insensitive" } } },
+      { guest: { lastName: { contains: search, mode: "insensitive" } } },
+      { guest: { phone: { contains: search, mode: "insensitive" } } },
+    ];
+  }
+
+  if (status && status !== "ALL") {
+    where.status = status as ReservationStatus;
+  }
+
+  const [databaseReservations, databaseRooms, totalCount] =
     await Promise.all([
       prisma.reservation.findMany({
+        where,
         include: {
           guest: true,
           room: true,
@@ -20,31 +48,26 @@ export default async function ReservationsPage() {
             select: { amount: true },
           },
         },
-        orderBy: {
-          createdAt: "desc",
-        },
+        orderBy: { createdAt: "desc" },
+        take: PAGE_SIZE,
+        skip,
       }),
-
       prisma.room.findMany({
-        orderBy: {
-          roomNumber: "asc",
-        },
+        orderBy: { roomNumber: "asc" },
       }),
-
-      prisma.reservation.findMany({
-        where: {
-          status: {
-            in: ["PENDING", "CONFIRMED", "CHECKED_IN"],
-          },
-        },
-        select: {
-          roomId: true,
-          checkIn: true,
-          checkOut: true,
-          openEnded: true,
-        },
-      }),
+      prisma.reservation.count({ where }),
     ]);
+
+  const activeStatuses: ReservationStatus[] = [
+    "PENDING",
+    "CONFIRMED",
+    "CHECKED_IN",
+  ];
+
+  const databaseActiveBookings = await prisma.reservation.findMany({
+    where: { status: { in: activeStatuses } },
+    select: { roomId: true, checkIn: true, checkOut: true, openEnded: true },
+  });
 
   const reservations = databaseReservations.map((reservation) => {
     const totalAmount = Number(reservation.totalAmount);
@@ -96,12 +119,13 @@ export default async function ReservationsPage() {
       .filter((booking) => booking.roomId === room.id)
       .map((booking) => ({
         checkIn: booking.checkIn.toISOString().slice(0, 10),
-        // Open-ended active reservations block the room until released.
         checkOut: booking.openEnded
           ? "2099-12-31"
           : booking.checkOut.toISOString().slice(0, 10),
       })),
   }));
+
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 
   return (
     <ReservationsManager
@@ -116,6 +140,11 @@ export default async function ReservationsPage() {
       ].join("#")}
       initialReservations={reservations}
       rooms={rooms}
+      totalPages={totalPages}
+      currentPage={page}
+      totalCount={totalCount}
+      search={search}
+      statusFilter={status === "ALL" ? "" : status}
     />
   );
 }
