@@ -53,6 +53,7 @@ export default async function ReservationPrintPage({ params }: Props) {
   const guestName = `${guest.firstName} ${guest.lastName}`.trim();
   const roomName = reservation.room.name ?? reservation.room.roomNumber;
   const currency = settings.currency || "ETB";
+  const hasRefunded = reservation.payments.some((p) => p.status === "REFUNDED");
 
   return (
     <main className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
@@ -66,7 +67,23 @@ export default async function ReservationPrintPage({ params }: Props) {
           </div>
         </div>
 
-        <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm print:border-black print:shadow-none">
+        <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm print:border-black print:shadow-none relative">
+          {hasRefunded && (
+            <div className="receipt-stamp absolute inset-0 flex items-center justify-center pointer-events-none print:absolute print:inset-0 print:flex print:items-center print:justify-center print:pointer-events-none z-50">
+              <div className="relative flex flex-col items-center justify-center">
+                <svg className="w-48 h-48 print:w-48 print:h-48" viewBox="0 0 200 200" fill="none" stroke="currentColor" strokeWidth="4">
+                  <rect x="10" y="10" width="180" height="180" rx="8" strokeDasharray="8 8" />
+                  <path d="M 20 20 L 180 180 M 180 20 L 20 180" />
+                </svg>
+                <div className="mt-4 text-4xl font-black text-red-600 print:text-red-600 tracking-wider rotate-3 print:rotate-3 opacity-80 print:opacity-80">
+                  EXPIRED
+                </div>
+                <div className="mt-1 text-xl font-semibold text-red-600 print:text-red-600 tracking-widest">
+                  REFUNDED PAYMENT
+                </div>
+              </div>
+            </div>
+          )}
           <div className="flex flex-col gap-4 border-b border-gray-200 pb-5 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Reservation Details</p>
