@@ -1,8 +1,7 @@
 ﻿"use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type Guest = {
   id: string;
@@ -16,53 +15,35 @@ type Guest = {
 
 type Props = {
   guests: Guest[];
-  totalPages: number;
-  currentPage: number;
-  totalCount: number;
-  search: string;
 };
 
-export default function GuestsTable({
-  guests,
-  totalPages,
-  currentPage,
-  totalCount,
-  search: searchProp,
-}: Props) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const [isPending, startTransition] = useTransition();
-  const [searchValue, setSearchValue] = useState(searchProp);
+export default function GuestsTable({ guests }: Props) {
+  const [search, setSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  const filteredGuests = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return guests;
+    return guests.filter((guest) =>
+      [
+        guest.firstName,
+        guest.lastName,
+        `${guest.firstName} ${guest.lastName}`,
+        guest.phone ?? "",
+        guest.email ?? "",
+      ].some((value) => value.toLowerCase().includes(q))
+    );
+  }, [guests, search]);
 
   useEffect(() => {
-    setSearchValue(searchProp);
-  }, [searchProp]);
+    setCurrentPage(1);
+  }, [search, pageSize]);
 
-  useEffect(() => {
-    const handle = setTimeout(() => {
-      if (searchValue === searchProp) return;
-      const params = new URLSearchParams(searchParams.toString());
-      if (searchValue.trim()) params.set("search", searchValue.trim());
-      else params.delete("search");
-      params.set("page", "1");
-      startTransition(() => {
-        router.replace(`${pathname}?${params.toString()}`);
-      });
-    }, 350);
-
-    return () => clearTimeout(handle);
-  }, [searchValue, searchProp, searchParams, pathname, router]);
-
-  const handlePageChange = (nextPage: number) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("page", String(nextPage));
-    if (searchProp) params.set("search", searchProp);
-    else params.delete("search");
-    startTransition(() => {
-      router.replace(`${pathname}?${params.toString()}`);
-    });
-  };
+  const totalPages = Math.max(1, Math.ceil(filteredGuests.length / pageSize));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const startIndex = (safeCurrentPage - 1) * pageSize;
+  const paginatedGuests = filteredGuests.slice(startIndex, startIndex + pageSize);
 
   return (
     <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
@@ -70,28 +51,29 @@ export default function GuestsTable({
         <div>
           <h2 className="text-lg font-semibold text-gray-900">Registered Guests</h2>
           <p className="mt-1 text-sm text-gray-500">
-            Showing page {currentPage} of {totalPages} ({totalCount} total guest{totalCount === 1 ? "" : "s"})
-            {isPending ? " • Updating..." : ""}
+            {filteredGuests.length === 0
+              ? `Showing 0 of ${guests.length} guests`
+              : `Showing ${startIndex + 1}-${Math.min(startIndex + pageSize, filteredGuests.length)} of ${filteredGuests.length} guests`}
           </p>
         </div>
 
         <input
           type="search"
-          value={searchValue}
-          onChange={(event) => setSearchValue(event.target.value)}
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
           placeholder="Search name, phone, or email..."
           aria-label="Search guests"
           className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:max-w-sm"
         />
       </div>
 
-      {guests.length === 0 ? (
+      {paginatedGuests.length === 0 ? (
         <div className="p-10 text-center">
           <h3 className="font-semibold text-gray-900">
-            {totalCount === 0 && !searchProp ? "No guests found" : "No matching guests"}
+            {guests.length === 0 ? "No guests found" : "No matching guests"}
           </h3>
           <p className="mt-2 text-sm text-gray-500">
-            {totalCount === 0 && !searchProp
+            {guests.length === 0
               ? "Guests will appear here when reservations are created."
               : "Try another name, phone number, or email address."}
           </p>
@@ -110,7 +92,7 @@ export default function GuestsTable({
             </thead>
 
             <tbody className="divide-y divide-gray-100">
-              {guests.map((guest) => (
+              {paginatedGuests.map((guest) => (
                 <tr key={guest.id} className="hover:bg-gray-50">
                   <td className="px-5 py-4">
                     <Link
@@ -133,51 +115,60 @@ export default function GuestsTable({
         </div>
       )}
 
-      {totalPages > 1 && (
-        <nav className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between p-4 border-t border-gray-200">
-          <div className="text-sm text-gray-500">
-            Page {currentPage} of {totalPages}
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => currentPage > 1 && handlePageChange(currentPage - 1)}
-              disabled={currentPage === 1 || isPending}
-              className="rounded-lg border border-gray-300 px-4 py-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Prev
-            </button>
-            {Array.from({ length: totalPages }, (_, i) => i + 1)
-              .filter((pageNum) => pageNum === 1 || pageNum === totalPages || Math.abs(pageNum - currentPage) <= 2)
-              .map((pageNum, idx, arr) => {
-                const prev = arr[idx - 1];
-                const showGap = prev && pageNum - prev > 1;
-                return (
-                  <span key={pageNum} className="flex items-center gap-2">
-                    {showGap && <span className="px-1 text-gray-400">…</span>}
-                    <button
-                      onClick={() => handlePageChange(pageNum)}
-                      disabled={isPending}
-                      className={`rounded-lg px-4 py-2 text-sm font-medium ${
-                        pageNum === currentPage
-                          ? "bg-blue-600 text-white"
-                          : "border border-gray-300 text-gray-700 hover:bg-gray-50"
-                      }`}
-                    >
-                      {pageNum}
-                    </button>
-                  </span>
-                );
-              })}
-            <button
-              onClick={() => currentPage < totalPages && handlePageChange(currentPage + 1)}
-              disabled={currentPage === totalPages || isPending}
-              className="rounded-lg border border-gray-300 px-4 py-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Next
-            </button>
-          </div>
-        </nav>
-      )}
+      <div className="flex flex-col gap-4 border-t border-gray-200 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2 text-sm text-gray-600">
+          <label htmlFor="guest-page-size">Rows per page</label>
+          <select
+            id="guest-page-size"
+            value={pageSize}
+            onChange={(event) => setPageSize(Number(event.target.value))}
+            className="rounded-lg border border-gray-300 bg-white px-3 py-2"
+          >
+            <option value={10}>10</option>
+            <option value={20}>20</option>
+            <option value={50}>50</option>
+          </select>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-gray-500 mr-2">Page {safeCurrentPage} of {totalPages}</span>
+          <button
+            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+            disabled={safeCurrentPage === 1}
+            className="rounded-lg border border-gray-300 px-4 py-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Prev
+          </button>
+          {Array.from({ length: totalPages }, (_, i) => i + 1)
+            .filter((pageNum) => pageNum === 1 || pageNum === totalPages || Math.abs(pageNum - safeCurrentPage) <= 2)
+            .map((pageNum, idx, arr) => {
+              const prev = arr[idx - 1];
+              const showGap = prev && pageNum - prev > 1;
+              return (
+                <span key={pageNum} className="flex items-center gap-2">
+                  {showGap && <span className="px-1 text-gray-400">…</span>}
+                  <button
+                    onClick={() => setCurrentPage(pageNum)}
+                    className={`rounded-lg px-4 py-2 text-sm font-medium ${
+                      pageNum === safeCurrentPage
+                        ? "bg-blue-600 text-white"
+                        : "border border-gray-300 text-gray-700 hover:bg-gray-50"
+                    }`}
+                  >
+                    {pageNum}
+                  </button>
+                </span>
+              );
+            })}
+          <button
+            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+            disabled={safeCurrentPage === totalPages}
+            className="rounded-lg border border-gray-300 px-4 py-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Next
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

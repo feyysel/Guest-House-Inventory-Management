@@ -1,5 +1,5 @@
 
-import { Prisma, ReservationStatus } from "@/generated/prisma/client";
+import { ReservationStatus } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { calculateStayBilling } from "@/lib/reservation-billing";
 import ReservationsManager from "@/components/reservations/reservations-manager";
@@ -7,40 +7,12 @@ import { requirePermission } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
-const PAGE_SIZE = 10;
-
-export default async function ReservationsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ page?: string; search?: string; status?: string }>;
-}) {
+export default async function ReservationsPage() {
   await requirePermission("reservations:view");
 
-  const resolved = await searchParams;
-  const page = Math.max(1, parseInt(resolved.page ?? "1", 10));
-  const skip = (page - 1) * PAGE_SIZE;
-  const search = (resolved.search ?? "").trim();
-  const status = (resolved.status ?? "ALL").toUpperCase();
-
-  const where: Prisma.ReservationWhereInput = {};
-
-  if (search) {
-    where.OR = [
-      { bookingCode: { contains: search, mode: "insensitive" } },
-      { guest: { firstName: { contains: search, mode: "insensitive" } } },
-      { guest: { lastName: { contains: search, mode: "insensitive" } } },
-      { guest: { phone: { contains: search, mode: "insensitive" } } },
-    ];
-  }
-
-  if (status && status !== "ALL") {
-    where.status = status as ReservationStatus;
-  }
-
-  const [databaseReservations, databaseRooms, totalCount] =
+  const [databaseReservations, databaseRooms] =
     await Promise.all([
       prisma.reservation.findMany({
-        where,
         include: {
           guest: true,
           room: true,
@@ -50,13 +22,10 @@ export default async function ReservationsPage({
           },
         },
         orderBy: { createdAt: "desc" },
-        take: PAGE_SIZE,
-        skip,
       }),
       prisma.room.findMany({
         orderBy: { roomNumber: "asc" },
       }),
-      prisma.reservation.count({ where }),
     ]);
 
   const activeStatuses: ReservationStatus[] = [
@@ -126,8 +95,6 @@ export default async function ReservationsPage({
       })),
   }));
 
-  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
-
   return (
     <ReservationsManager
       key={[
@@ -141,11 +108,6 @@ export default async function ReservationsPage({
       ].join("#")}
       initialReservations={reservations}
       rooms={rooms}
-      totalPages={totalPages}
-      currentPage={page}
-      totalCount={totalCount}
-      search={search}
-      statusFilter={status === "ALL" ? "" : status}
     />
   );
 }

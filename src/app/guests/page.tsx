@@ -1,5 +1,4 @@
 
-import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import GuestsTable from "@/components/guests/guests-table";
 import Link from "next/link";
@@ -8,34 +7,11 @@ import { requirePermission } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
-const PAGE_SIZE = 10;
-
-export default async function GuestsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ page?: string; search?: string }>;
-}) {
+export default async function GuestsPage() {
   await requirePermission("guests:view");
 
-  const resolved = await searchParams;
-  const page = Math.max(1, parseInt(resolved.page ?? "1", 10));
-  const skip = (page - 1) * PAGE_SIZE;
-  const search = (resolved.search ?? "").trim();
-
-  const where: Prisma.GuestWhereInput = {};
-
-  if (search) {
-    where.OR = [
-      { firstName: { contains: search, mode: "insensitive" } },
-      { lastName: { contains: search, mode: "insensitive" } },
-      { phone: { contains: search, mode: "insensitive" } },
-      { email: { contains: search, mode: "insensitive" } },
-    ];
-  }
-
-  const [guests, totalCount, guestsWithReservationsCount] = await Promise.all([
+  const [guests, settings] = await Promise.all([
     prisma.guest.findMany({
-      where,
       orderBy: { createdAt: "desc" },
       include: {
         _count: {
@@ -44,11 +20,8 @@ export default async function GuestsPage({
           },
         },
       },
-      take: PAGE_SIZE,
-      skip,
     }),
-    prisma.guest.count({ where }),
-    prisma.guest.count({ where: { ...where, reservations: { some: {} } } }),
+    getGuesthouseSettings(),
   ]);
 
   const guestsWithCounts = guests.map((guest) => ({
@@ -61,8 +34,7 @@ export default async function GuestsPage({
     reservationCount: guest._count.reservations,
   }));
 
-  const settings = await getGuesthouseSettings();
-  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  const guestsWithReservationsCount = guestsWithCounts.filter((g) => g.reservationCount > 0).length;
 
   return (
     <main className="min-h-screen bg-gray-50 p-6 md:p-10">
@@ -97,7 +69,7 @@ export default async function GuestsPage({
           <div className="rounded-xl border border-gray-200 bg-white p-5">
             <p className="text-sm text-gray-500">Total Guests</p>
             <p className="mt-2 text-3xl font-bold text-gray-900">
-              {totalCount}
+              {guestsWithCounts.length}
             </p>
           </div>
 
@@ -109,13 +81,7 @@ export default async function GuestsPage({
           </div>
         </div>
 
-        <GuestsTable
-          guests={guestsWithCounts}
-          totalPages={totalPages}
-          currentPage={page}
-          totalCount={totalCount}
-          search={search}
-        />
+        <GuestsTable guests={guestsWithCounts} />
       </div>
     </main>
   );

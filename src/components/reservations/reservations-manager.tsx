@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useTransition } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   createReservation,
@@ -60,11 +60,6 @@ type Room = {
 type Props = {
   initialReservations: Reservation[];
   rooms: Room[];
-  totalPages: number;
-  currentPage: number;
-  totalCount: number;
-  search: string;
-  statusFilter: string;
 };
 
 const statusLabels: Record<ReservationStatus, string> = {
@@ -103,42 +98,18 @@ function isRoomBookable(room: Room, checkIn: string, checkOut: string) {
 export default function ReservationsManager({
   initialReservations,
   rooms,
-  totalPages,
-  currentPage,
-  totalCount,
-  search: searchProp,
-  statusFilter: statusFilterProp,
 }: Props) {
   const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
   const dispatch = useAppDispatch();
   const reservations = initialReservations;
 
   const [isPending, startTransition] = useTransition();
   const [message, setMessage] = useState("");
   const [messageSuccess, setMessageSuccess] = useState(false);
-  const [searchValue, setSearchValue] = useState(searchProp);
-
-  useEffect(() => {
-    setSearchValue(searchProp);
-  }, [searchProp]);
-
-  useEffect(() => {
-    const handle = setTimeout(() => {
-      if (searchValue === searchProp) return;
-      const params = new URLSearchParams(searchParams.toString());
-      if (searchValue.trim()) params.set("search", searchValue.trim());
-      else params.delete("search");
-      params.set("page", "1");
-      if (statusFilterProp && statusFilterProp !== "ALL") params.set("status", statusFilterProp);
-      else params.delete("status");
-      startTransition(() => {
-        router.replace(`${pathname}?${params.toString()}`);
-      });
-    }, 350);
-    return () => clearTimeout(handle);
-  }, [searchValue, searchProp, statusFilterProp, searchParams, pathname, router]);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10;
 
   const showForm = useAppSelector(
     (state) => state.ui.reservationFormOpen
@@ -171,27 +142,32 @@ export default function ReservationsManager({
   const setShowForm = (value: boolean) =>
     dispatch(setReservationFormOpen(value));
 
-  const buildUrl = (page: number, searchValue: string, statusValue: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("page", String(page));
-    if (searchValue.trim()) params.set("search", searchValue.trim());
-    else params.delete("search");
-    if (statusValue && statusValue !== "ALL") params.set("status", statusValue);
-    else params.delete("status");
-    return `${pathname}?${params.toString()}`;
-  };
-
-  const handleStatusFilterChange = (value: string) => {
-    startTransition(() => {
-      router.replace(buildUrl(1, searchProp, value || "ALL"));
+  const filteredReservations = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return reservations.filter((reservation) => {
+      const matchesSearch =
+        !q ||
+        [
+          reservation.bookingCode,
+          reservation.guestName,
+          reservation.phone,
+          reservation.roomNumber,
+          reservation.status,
+        ].some((value) => String(value).toLowerCase().includes(q));
+      const matchesStatus = statusFilter === "ALL" || reservation.status === statusFilter;
+      return matchesSearch && matchesStatus;
     });
-  };
+  }, [reservations, search, statusFilter]);
 
-  const handlePageChange = (nextPage: number) => {
-    startTransition(() => {
-      router.replace(buildUrl(nextPage, searchProp, statusFilterProp || "ALL"));
-    });
-  };
+  const totalCount = filteredReservations.length;
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const startIndex = (safeCurrentPage - 1) * pageSize;
+  const displayedReservations = filteredReservations.slice(startIndex, startIndex + pageSize);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, statusFilter]);
 
   const updateDraft = (patch: Partial<ReservationDraft>) =>
     dispatch(setReservationDraft(patch));
@@ -303,7 +279,7 @@ export default function ReservationsManager({
     }
   }
 
-  const displayedReservations = reservations;
+
 
   const pendingCount = reservations.filter(
     (reservation) => reservation.status === "PENDING"
@@ -823,7 +799,7 @@ export default function ReservationsManager({
             <div>
               <h2 className="text-lg font-bold">All reservations</h2>
               <p className="mt-1 text-sm text-slate-500">
-                Showing page {currentPage} of {totalPages} (
+                Showing page {safeCurrentPage} of {totalPages} (
                 {totalCount} total booking{totalCount === 1 ? "" : "s"})
               </p>
             </div>
@@ -831,17 +807,15 @@ export default function ReservationsManager({
             <div className="flex flex-col gap-3 sm:flex-row">
               <input
                 type="search"
-                value={searchValue}
-                onChange={(event) => setSearchValue(event.target.value)}
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search guest, phone, booking..."
                 className="min-w-0 rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100 sm:w-72"
               />
 
               <select
-                value={statusFilterProp || "ALL"}
-                onChange={(event) =>
-                  handleStatusFilterChange(event.target.value)
-                }
+                value={statusFilter}
+                onChange={(event) => setStatusFilter(event.target.value)}
                 className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-teal-600"
               >
                 <option value="ALL">All statuses</option>
@@ -1052,18 +1026,18 @@ export default function ReservationsManager({
         {totalPages > 1 && (
           <nav className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between p-4 border-t border-slate-200">
             <div className="text-sm text-slate-500">
-              Page {currentPage} of {totalPages}{isPending ? " • Updating..." : ""}
+              Page {safeCurrentPage} of {totalPages}
             </div>
             <div className="flex items-center gap-2 flex-wrap">
               <button
-                onClick={() => currentPage > 1 && handlePageChange(currentPage - 1)}
-                disabled={currentPage === 1 || isPending}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={safeCurrentPage === 1}
                 className="rounded-xl border border-slate-200 px-4 py-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Prev
               </button>
               {Array.from({ length: totalPages }, (_, i) => i + 1)
-                .filter((pageNum) => pageNum === 1 || pageNum === totalPages || Math.abs(pageNum - currentPage) <= 2)
+                .filter((pageNum) => pageNum === 1 || pageNum === totalPages || Math.abs(pageNum - safeCurrentPage) <= 2)
                 .map((pageNum, idx, arr) => {
                   const prev = arr[idx - 1];
                   const showGap = prev && pageNum - prev > 1;
@@ -1071,10 +1045,9 @@ export default function ReservationsManager({
                     <span key={pageNum} className="flex items-center gap-2">
                       {showGap && <span className="px-1 text-slate-400">…</span>}
                       <button
-                        onClick={() => handlePageChange(pageNum)}
-                        disabled={isPending}
+                        onClick={() => setCurrentPage(pageNum)}
                         className={`rounded-xl px-4 py-2 text-sm font-medium ${
-                          pageNum === currentPage
+                          pageNum === safeCurrentPage
                             ? "bg-teal-700 text-white"
                             : "border border-slate-200 text-slate-700 hover:bg-slate-50"
                         }`}
@@ -1085,8 +1058,8 @@ export default function ReservationsManager({
                   );
                 })}
               <button
-                onClick={() => currentPage < totalPages && handlePageChange(currentPage + 1)}
-                disabled={currentPage === totalPages || isPending}
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                disabled={safeCurrentPage === totalPages}
                 className="rounded-xl border border-slate-200 px-4 py-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Next
