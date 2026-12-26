@@ -2424,11 +2424,17 @@ a.property-selector:hover {
   .property-selector svg:last-child,
   .topbar-role { display: none; }
 
-  .page-content { padding: 22px 14px 18px; }
+  .page-content { padding: 16px 12px 18px; }
   .welcome-section { margin-bottom: 20px; }
   .welcome-section h1 { font-size: 28px; line-height: 1.2; }
   .welcome-actions { width: 100%; }
   .welcome-actions .button { flex: 1; }
+
+  /* Tailwind page shells (most pages use p-6 md:p-10) */
+  main.min-h-screen.p-6,
+  main.min-h-screen[class*="p-6"] { padding: 14px !important; }
+  main.min-h-screen .text-3xl { font-size: 1.55rem; line-height: 2rem; }
+  .overflow-x-auto { -webkit-overflow-scrolling: touch; }
 
   .stats-grid { gap: 10px; }
   .stat-card { padding: 14px; }
