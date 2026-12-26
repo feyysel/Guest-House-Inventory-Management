@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Wifi, WifiOff, RefreshCw, Clock, CheckCircle2, AlertCircle } from "lucide-react";
+import { Wifi, WifiOff, RefreshCw, Clock, CheckCircle2, AlertCircle, Gauge } from "lucide-react";
 
 type QueuedRequest = {
   id: string;
@@ -14,6 +14,8 @@ type QueuedRequest = {
   status: "queued" | "syncing" | "failed";
   error?: string;
 };
+
+type ConnectionQuality = "offline" | "bad" | "slow" | "good" | "checking";
 
 const STORAGE_KEY = "ghms-offline-queue-v1";
 
@@ -101,8 +103,26 @@ function headersToObject(init?: RequestInit): Record<string, string> {
   return obj;
 }
 
+function qualityLabel(q: ConnectionQuality) {
+  if (q === "offline") return "No internet";
+  if (q === "bad") return "Bad internet";
+  if (q === "slow") return "Slow internet";
+  if (q === "good") return "Good internet";
+  return "Checking...";
+}
+
+function qualityTitle(q: ConnectionQuality, latencyMs: number | null) {
+  if (q === "offline") return "No internet connection. Actions will be queued.";
+  if (q === "bad") return `Connection is bad${latencyMs ? ` (${latencyMs}ms)` : ""}. Actions may be queued.`;
+  if (q === "slow") return `Connection is slow${latencyMs ? ` (${latencyMs}ms)` : ""}.`;
+  if (q === "good") return `Connection is good${latencyMs ? ` (${latencyMs}ms)` : ""}.`;
+  return "Checking connection...";
+}
+
 export default function ConnectionStatus() {
   const [online, setOnline] = useState<boolean>(typeof navigator === "undefined" ? true : navigator.onLine);
+  const [quality, setQuality] = useState<ConnectionQuality>(typeof navigator !== "undefined" && navigator.onLine === false ? "offline" : "checking");
+  const [latencyMs, setLatencyMs] = useState<number | null>(null);
   const [queue, setQueue] = useState<QueuedRequest[]>([]);
   const [open, setOpen] = useState(false);
   const [syncing, setSyncing] = useState(false);
@@ -110,6 +130,7 @@ export default function ConnectionStatus() {
   const queueRef = useRef<QueuedRequest[]>([]);
   const syncingRef = useRef(false);
   const originalFetchRef = useRef<typeof fetch | null>(null);
+  const checkInFlightRef = useRef(false);
 
   useEffect(() => {
     queueRef.current = queue;
@@ -122,13 +143,80 @@ export default function ConnectionStatus() {
   }, []);
 
   useEffect(() => {
+    const measure = async () => {
+      if (checkInFlightRef.current) return;
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        setOnline(false);
+        setQuality("offline");
+        setLatencyMs(null);
+        return;
+      }
+      checkInFlightRef.current = true;
+      const started = performance.now();
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 7000);
+        const original = originalFetchRef.current || window.fetch.bind(window);
+        const res = await original(`/api/ping?t=${Date.now()}`, {
+          method: "GET",
+          cache: "no-store",
+          headers: { "cache-control": "no-store" },
+          signal: controller.signal,
+        });
+        clearTimeout(timeout);
+        const ms = Math.round(performance.now() - started);
+        setLatencyMs(ms);
+        setOnline(true);
+        if (!res.ok) {
+          setQuality("bad");
+          setNotice("Connection is unstable (server did not respond properly).");
+        } else if (ms >= 2500) {
+          setQuality("bad");
+        } else if (ms >= 900) {
+          setQuality("slow");
+        } else {
+          setQuality("good");
+        }
+      } catch {
+        setLatencyMs(null);
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          setOnline(false);
+          setQuality("offline");
+        } else {
+          // Browser can report online while network is unusable.
+          setOnline(true);
+          setQuality("bad");
+          setNotice("Bad internet connection. Actions will be queued.");
+        }
+      } finally {
+        checkInFlightRef.current = false;
+      }
+    };
+
+    void measure();
+    const id = window.setInterval(() => void measure(), 15000);
+    const onFocus = () => void measure();
+    const onVisible = () => { if (document.visibilityState === "visible") void measure(); };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
+
+  useEffect(() => {
     const onOnline = () => {
       setOnline(true);
-      setNotice("Internet connection restored.");
+      setQuality("checking");
+      setNotice("Internet connection restored. Checking quality...");
     };
     const onOffline = () => {
       setOnline(false);
-      setNotice("You are offline. Actions will be queued.");
+      setQuality("offline");
+      setLatencyMs(null);
+      setNotice("No internet. Actions will be queued.");
       setOpen(true);
     };
     window.addEventListener("online", onOnline);
@@ -289,11 +377,11 @@ export default function ConnectionStatus() {
 
   // Auto-sync when back online.
   useEffect(() => {
-    if (online && queueRef.current.some((q) => q.status === "queued" || q.status === "failed")) {
+    if (online && (quality === "good" || quality === "slow") && queueRef.current.some((q) => q.status === "queued" || q.status === "failed")) {
       void syncQueue();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [online]);
+  }, [online, quality]);
 
   function removeItem(id: string) {
     const next = queueRef.current.filter((q) => q.id !== id);
@@ -312,28 +400,33 @@ export default function ConnectionStatus() {
     setNotice("Queue cleared.");
   }
 
+  const qualityClass = quality === "good" ? "is-good" : quality === "slow" ? "is-slow" : quality === "bad" ? "is-bad" : quality === "offline" ? "is-offline" : "is-checking";
+
   return (
     <div className="connection-status-wrap">
       <button
         type="button"
-        className={`connection-indicator ${online ? "is-online" : "is-offline"}`}
+        className={`connection-indicator ${qualityClass}`}
         onClick={() => setOpen((v) => !v)}
-        aria-label={online ? "Online" : "Offline"}
-        title={online ? "Online" : "Offline - actions will be queued"}
+        aria-label={qualityLabel(quality)}
+        title={qualityTitle(quality, latencyMs)}
       >
-        {online ? <Wifi size={18} /> : <WifiOff size={18} />}
-        <span className="connection-indicator-label">{online ? "Online" : "Offline"}</span>
+        {quality === "offline" ? <WifiOff size={18} /> : quality === "bad" ? <AlertCircle size={18} /> : quality === "slow" ? <Gauge size={18} /> : <Wifi size={18} />}
+        <span className="connection-indicator-label">{qualityLabel(quality)}</span>
         {pendingCount > 0 && <span className="connection-badge">{pendingCount}</span>}
       </button>
 
       {open && (
         <div className="connection-panel" role="status" aria-live="polite">
           <div className="connection-panel-head">
-            <strong>{online ? "Connection status" : "Offline mode"}</strong>
-            <button type="button" className="connection-panel-close" onClick={() => setOpen(false)} aria-label="Close">×</button>
+            <strong>Connection status</strong>
+            <button type="button" className="connection-panel-close" onClick={() => setOpen(false)} aria-label="Close">A-</button>
           </div>
-          <p className={`connection-panel-note ${online ? "ok" : "warn"}`}>
-            {notice || (online ? "You are connected." : "You are offline. Actions will be queued.")}
+          <p className={`connection-panel-note ${quality === "good" ? "ok" : quality === "slow" ? "warn" : "bad"}`}>
+            {notice || qualityTitle(quality, latencyMs)}
+          </p>
+          <p className="connection-panel-note" style={{ marginTop: 6, fontSize: 12, opacity: 0.85 }}>
+            Status: {qualityLabel(quality)}{latencyMs !== null ? ` - ${latencyMs}ms` : ""}
           </p>
 
           <div className="connection-panel-actions">

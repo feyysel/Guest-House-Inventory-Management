@@ -1503,7 +1503,11 @@ a.property-selector:hover {
 }
 .connection-indicator:hover { border-color: #bfd0e6; background: #f8fafc; }
 .connection-indicator.is-online { color: #15803d; border-color: #cde7d6; background: #f4fbf7; }
-.connection-indicator.is-offline { color: #b45309; border-color: #f2d9a6; background: #fffaf0; }
+.connection-indicator.is-offline { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+.connection-indicator.is-good { color: #15803d; border-color: #cde7d6; background: #f4fbf7; }
+.connection-indicator.is-slow { color: #b45309; border-color: #f2d9a6; background: #fffaf0; }
+.connection-indicator.is-bad { color: #b91c1c; border-color: #fecaca; background: #fff3f2; }
+.connection-indicator.is-checking { color: #475569; border-color: #d7e0ea; background: #f8fafc; }
 .connection-indicator-label { display: none; }
 @media (min-width: 1100px) { .connection-indicator-label { display: inline; } }
 .connection-badge {
@@ -1521,6 +1525,7 @@ a.property-selector:hover {
 .connection-panel-note { margin:0 0 10px; font-size:12px; line-height:1.5; color:#475569; }
 .connection-panel-note.warn { color:#9a6700; }
 .connection-panel-note.ok { color:#166534; }
+.connection-panel-note.bad { color:#b91c1c; }
 .connection-panel-actions { display:flex; gap:8px; margin-bottom:10px; }
 .connection-btn {
   display:inline-flex; align-items:center; gap:6px; padding:8px 10px; border-radius:8px;
@@ -1545,7 +1550,11 @@ a.property-selector:hover {
 @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 [data-theme="dark"] .connection-indicator { background:#182235; border-color:#30405a; color:#aab8cc; }
 [data-theme="dark"] .connection-indicator.is-online { background:#11261b; border-color:#24543a; color:#7dd3a0; }
-[data-theme="dark"] .connection-indicator.is-offline { background:#2a2112; border-color:#6a5220; color:#f2c36a; }
+[data-theme="dark"] .connection-indicator.is-offline { background:#3a1717; border-color:#7f2a2a; color:#fca5a5; }
+[data-theme="dark"] .connection-indicator.is-good { background:#11261b; border-color:#24543a; color:#7dd3a0; }
+[data-theme="dark"] .connection-indicator.is-slow { background:#2a2112; border-color:#6a5220; color:#f2c36a; }
+[data-theme="dark"] .connection-indicator.is-bad { background:#3a1717; border-color:#7f2a2a; color:#fca5a5; }
+[data-theme="dark"] .connection-indicator.is-checking { background:#182235; border-color:#30405a; color:#aab8cc; }
 [data-theme="dark"] .connection-panel { background:#162033; border-color:#30405a; }
 [data-theme="dark"] .connection-panel-head strong { color:#edf3fb; }
 [data-theme="dark"] .connection-panel-note { color:#b7c6da; }
