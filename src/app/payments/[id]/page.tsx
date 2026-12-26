@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import PaymentStatusEditor from "./PaymentStatusEditor";
 import PrintButton from "@/components/print-button";
-import { can } from "@/lib/permissions";
+import { canWith } from "@/lib/permissions";
+import { getRolePermissions } from "@/lib/role-permissions";
 import { requirePermission } from "@/lib/session";
 import { getGuesthouseSettings } from "@/lib/settings";
 
@@ -15,8 +16,8 @@ export const dynamic = "force-dynamic";
 
 export default async function PaymentDetailsPage({ params }: Props) {
   const user = await requirePermission("payments:view");
-  const canUpdatePayment = can(user.role, "payments:update");
-  const { id } = await params;
+  const [rolePermissions, { id }] = await Promise.all([getRolePermissions(), params]);
+  const canUpdatePayment = canWith(rolePermissions, user.role, "payments:update");
 
   const [payment, settings] = await Promise.all([
     prisma.payment.findUnique({

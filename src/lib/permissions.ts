@@ -112,7 +112,9 @@ const adminPermissions: Permission[] = [
   "audit:view",
 ];
 
-export const rolePermissions: Record<UserRole, Permission[]> = {
+export type RolePermissionsMap = Record<UserRole, Permission[]>;
+
+export const rolePermissions: RolePermissionsMap = {
   ADMIN: adminPermissions,
   MANAGER: managerPermissions,
   RECEPTIONIST: receptionistPermissions,
@@ -121,6 +123,24 @@ export const rolePermissions: Record<UserRole, Permission[]> = {
 export function can(role: UserRole, permission: Permission): boolean {
   return rolePermissions[role]?.includes(permission) ?? false;
 }
+
+export function canWith(
+  map: RolePermissionsMap,
+  role: UserRole,
+  permission: Permission
+): boolean {
+  return (map[role] ?? rolePermissions[role] ?? []).includes(permission);
+}
+
+export const ALL_PERMISSIONS = Object.keys(permissionLabels) as Permission[];
+export const ALL_ROLES: UserRole[] = ["ADMIN", "MANAGER", "RECEPTIONIST"];
+export const REQUIRED_ADMIN_PERMISSIONS: Permission[] = [
+  "dashboard:view",
+  "settings:view",
+  "settings:update",
+  "users:view",
+  "users:update",
+];
 
 export type NavItem = {
   label: string;

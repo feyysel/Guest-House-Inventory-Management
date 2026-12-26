@@ -8,12 +8,15 @@ import {
   deleteUser,
   resetUserPassword,
   setUserActive,
+  updateRolePermissions,
   updateUserRole,
 } from "./actions";
 import {
-  can,
+  canWith,
   roleDescriptions,
+  REQUIRED_ADMIN_PERMISSIONS,
   type Permission,
+  type RolePermissionsMap,
 } from "@/lib/permissions";
 import { useAppSelector } from "@/store";
 
@@ -31,7 +34,7 @@ type Props = {
   currentUserId: string;
   roleLabels: Record<UserRole, string>;
   roles: UserRole[];
-  rolePermissions: Record<UserRole, Permission[]>;
+  rolePermissions: RolePermissionsMap;
   permissionLabels: Record<Permission, string>;
 };
 
@@ -56,6 +59,34 @@ export default function UsersManager({
   const [messageSuccess, setMessageSuccess] = useState(false);
 
   const permissions = Object.keys(permissionLabels) as Permission[];
+  const [permDraft, setPermDraft] = useState<RolePermissionsMap>(rolePermissions);
+
+  // Keep draft in sync when server data refreshes.
+  // (simple key-based reset)
+  const permKey = JSON.stringify(rolePermissions);
+  const [lastPermKey, setLastPermKey] = useState(permKey);
+  if (permKey !== lastPermKey) {
+    setLastPermKey(permKey);
+    setPermDraft(rolePermissions);
+  }
+
+  function togglePermission(role: UserRole, permission: Permission, checked: boolean) {
+    if (role === "ADMIN" && REQUIRED_ADMIN_PERMISSIONS.includes(permission) && !checked) {
+      setMessage("This admin permission is required and cannot be removed.");
+      setMessageSuccess(false);
+      return;
+    }
+
+    const current = permDraft[role] ?? [];
+    const next = checked
+      ? Array.from(new Set([...current, permission]))
+      : current.filter((p) => p !== permission);
+
+    const nextDraft = { ...permDraft, [role]: next };
+    setPermDraft(nextDraft);
+
+    runAction(() => updateRolePermissions({ role, permissions: next }));
+  }
 
   function runAction(
     action: () => Promise<{ success: boolean; message: string }>
@@ -355,13 +386,16 @@ export default function UsersManager({
                   {roleDescriptions[item]}
                 </p>
                 <p className="mt-3 text-xs font-semibold text-teal-700">
-                  {rolePermissions[item].length} permissions
+                  {(permDraft[item] ?? []).length} permissions
                 </p>
               </div>
             ))}
           </div>
 
           <div className="mt-6 overflow-x-auto">
+            <p className="mb-3 text-xs text-slate-500">
+              Click a checkbox to allow or remove a permission for that role. Changes save automatically.
+            </p>
             <table className="w-full min-w-[700px] text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                 <tr>
@@ -379,17 +413,26 @@ export default function UsersManager({
                     <td className="px-4 py-3 text-slate-700">
                       {permissionLabels[permission]}
                     </td>
-                    {roles.map((item) => (
-                      <td key={item} className="px-4 py-3">
-                        {can(item, permission) ? (
-                          <span className="font-semibold text-emerald-600">
-                            Yes
-                          </span>
-                        ) : (
-                          <span className="text-slate-300">—</span>
-                        )}
-                      </td>
-                    ))}
+                    {roles.map((item) => {
+                      const checked = canWith(permDraft, item, permission);
+                      const locked = item === "ADMIN" && REQUIRED_ADMIN_PERMISSIONS.includes(permission);
+                      return (
+                        <td key={item} className="px-4 py-3">
+                          <label className="inline-flex items-center gap-2 text-xs text-slate-600">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              disabled={isPending || locked}
+                              onChange={(e) => togglePermission(item, permission, e.target.checked)}
+                              className="h-4 w-4 rounded border-slate-300 text-teal-700 focus:ring-teal-500 disabled:opacity-50"
+                            />
+                            <span className={checked ? "font-semibold text-emerald-700" : "text-slate-400"}>
+                              {checked ? "Yes" : "No"}
+                            </span>
+                          </label>
+                        </td>
+                      );
+                    })}
                   </tr>
                 ))}
               </tbody>

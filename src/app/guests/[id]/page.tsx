@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { calculateStayBilling } from "@/lib/reservation-billing";
 import DeleteGuestButton from "@/components/guests/delete-guest-button";
-import { can } from "@/lib/permissions";
+import { canWith } from "@/lib/permissions";
+import { getRolePermissions } from "@/lib/role-permissions";
 import { requirePermission } from "@/lib/session";
 import { getGuesthouseSettings } from "@/lib/settings";
 
@@ -16,9 +17,8 @@ type Props = {
 
 export default async function GuestDetailsPage({ params }: Props) {
   const user = await requirePermission("guests:view");
-  const canDeleteGuest = can(user.role, "guests:delete");
-  const settings = await getGuesthouseSettings();
-  const { id } = await params;
+  const [{ id }, settings, rolePermissions] = await Promise.all([params, getGuesthouseSettings(), getRolePermissions()]);
+  const canDeleteGuest = canWith(rolePermissions, user.role, "guests:delete");
 
   const guest = await prisma.guest.findUnique({
     where: { id },

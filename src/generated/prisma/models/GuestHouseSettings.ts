@@ -62,6 +62,7 @@ export type GuestHouseSettingsCountAggregateOutputType = {
   checkInTime: number
   checkOutTime: number
   currency: number
+  rolePermissions: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -106,6 +107,7 @@ export type GuestHouseSettingsCountAggregateInputType = {
   checkInTime?: true
   checkOutTime?: true
   currency?: true
+  rolePermissions?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -193,6 +195,7 @@ export type GuestHouseSettingsGroupByOutputType = {
   checkInTime: string
   checkOutTime: string
   currency: string
+  rolePermissions: runtime.JsonValue | null
   createdAt: Date
   updatedAt: Date
   _count: GuestHouseSettingsCountAggregateOutputType | null
@@ -228,6 +231,7 @@ export type GuestHouseSettingsWhereInput = {
   checkInTime?: Prisma.StringFilter<"GuestHouseSettings"> | string
   checkOutTime?: Prisma.StringFilter<"GuestHouseSettings"> | string
   currency?: Prisma.StringFilter<"GuestHouseSettings"> | string
+  rolePermissions?: Prisma.JsonNullableFilter<"GuestHouseSettings">
   createdAt?: Prisma.DateTimeFilter<"GuestHouseSettings"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GuestHouseSettings"> | Date | string
 }
@@ -242,6 +246,7 @@ export type GuestHouseSettingsOrderByWithRelationInput = {
   checkInTime?: Prisma.SortOrder
   checkOutTime?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  rolePermissions?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -259,6 +264,7 @@ export type GuestHouseSettingsWhereUniqueInput = Prisma.AtLeast<{
   checkInTime?: Prisma.StringFilter<"GuestHouseSettings"> | string
   checkOutTime?: Prisma.StringFilter<"GuestHouseSettings"> | string
   currency?: Prisma.StringFilter<"GuestHouseSettings"> | string
+  rolePermissions?: Prisma.JsonNullableFilter<"GuestHouseSettings">
   createdAt?: Prisma.DateTimeFilter<"GuestHouseSettings"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GuestHouseSettings"> | Date | string
 }, "id">
@@ -273,6 +279,7 @@ export type GuestHouseSettingsOrderByWithAggregationInput = {
   checkInTime?: Prisma.SortOrder
   checkOutTime?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  rolePermissions?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.GuestHouseSettingsCountOrderByAggregateInput
@@ -293,6 +300,7 @@ export type GuestHouseSettingsScalarWhereWithAggregatesInput = {
   checkInTime?: Prisma.StringWithAggregatesFilter<"GuestHouseSettings"> | string
   checkOutTime?: Prisma.StringWithAggregatesFilter<"GuestHouseSettings"> | string
   currency?: Prisma.StringWithAggregatesFilter<"GuestHouseSettings"> | string
+  rolePermissions?: Prisma.JsonNullableWithAggregatesFilter<"GuestHouseSettings">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"GuestHouseSettings"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"GuestHouseSettings"> | Date | string
 }
@@ -307,6 +315,7 @@ export type GuestHouseSettingsCreateInput = {
   checkInTime?: string
   checkOutTime?: string
   currency?: string
+  rolePermissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -321,6 +330,7 @@ export type GuestHouseSettingsUncheckedCreateInput = {
   checkInTime?: string
   checkOutTime?: string
   currency?: string
+  rolePermissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -335,6 +345,7 @@ export type GuestHouseSettingsUpdateInput = {
   checkInTime?: Prisma.StringFieldUpdateOperationsInput | string
   checkOutTime?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  rolePermissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -349,6 +360,7 @@ export type GuestHouseSettingsUncheckedUpdateInput = {
   checkInTime?: Prisma.StringFieldUpdateOperationsInput | string
   checkOutTime?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  rolePermissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -363,6 +375,7 @@ export type GuestHouseSettingsCreateManyInput = {
   checkInTime?: string
   checkOutTime?: string
   currency?: string
+  rolePermissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -377,6 +390,7 @@ export type GuestHouseSettingsUpdateManyMutationInput = {
   checkInTime?: Prisma.StringFieldUpdateOperationsInput | string
   checkOutTime?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  rolePermissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -391,6 +405,7 @@ export type GuestHouseSettingsUncheckedUpdateManyInput = {
   checkInTime?: Prisma.StringFieldUpdateOperationsInput | string
   checkOutTime?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
+  rolePermissions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -405,6 +420,7 @@ export type GuestHouseSettingsCountOrderByAggregateInput = {
   checkInTime?: Prisma.SortOrder
   checkOutTime?: Prisma.SortOrder
   currency?: Prisma.SortOrder
+  rolePermissions?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -449,6 +465,7 @@ export type GuestHouseSettingsSelect<ExtArgs extends runtime.Types.Extensions.In
   checkInTime?: boolean
   checkOutTime?: boolean
   currency?: boolean
+  rolePermissions?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["guestHouseSettings"]>
@@ -463,6 +480,7 @@ export type GuestHouseSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.
   checkInTime?: boolean
   checkOutTime?: boolean
   currency?: boolean
+  rolePermissions?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["guestHouseSettings"]>
@@ -477,6 +495,7 @@ export type GuestHouseSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.
   checkInTime?: boolean
   checkOutTime?: boolean
   currency?: boolean
+  rolePermissions?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["guestHouseSettings"]>
@@ -491,11 +510,12 @@ export type GuestHouseSettingsSelectScalar = {
   checkInTime?: boolean
   checkOutTime?: boolean
   currency?: boolean
+  rolePermissions?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type GuestHouseSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "guesthouseName" | "email" | "phone" | "address" | "logoUrl" | "checkInTime" | "checkOutTime" | "currency" | "createdAt" | "updatedAt", ExtArgs["result"]["guestHouseSettings"]>
+export type GuestHouseSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "guesthouseName" | "email" | "phone" | "address" | "logoUrl" | "checkInTime" | "checkOutTime" | "currency" | "rolePermissions" | "createdAt" | "updatedAt", ExtArgs["result"]["guestHouseSettings"]>
 
 export type $GuestHouseSettingsPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "GuestHouseSettings"
@@ -510,6 +530,7 @@ export type $GuestHouseSettingsPayload<ExtArgs extends runtime.Types.Extensions.
     checkInTime: string
     checkOutTime: string
     currency: string
+    rolePermissions: runtime.JsonValue | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["guestHouseSettings"]>
@@ -944,6 +965,7 @@ export interface GuestHouseSettingsFieldRefs {
   readonly checkInTime: Prisma.FieldRef<"GuestHouseSettings", 'String'>
   readonly checkOutTime: Prisma.FieldRef<"GuestHouseSettings", 'String'>
   readonly currency: Prisma.FieldRef<"GuestHouseSettings", 'String'>
+  readonly rolePermissions: Prisma.FieldRef<"GuestHouseSettings", 'Json'>
   readonly createdAt: Prisma.FieldRef<"GuestHouseSettings", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"GuestHouseSettings", 'DateTime'>
 }

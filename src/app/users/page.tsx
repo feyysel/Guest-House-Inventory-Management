@@ -3,8 +3,8 @@ import { prisma } from "@/lib/db";
 import {
   permissionLabels,
   roleLabels,
-  rolePermissions,
 } from "@/lib/permissions";
+import { getRolePermissions } from "@/lib/role-permissions";
 import { requirePermission } from "@/lib/session";
 import UsersManager from "./users-manager";
 
@@ -13,17 +13,20 @@ export const dynamic = "force-dynamic";
 export default async function UsersPage() {
   const currentUser = await requirePermission("users:view");
 
-  const users = await prisma.user.findMany({
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      role: true,
-      active: true,
-      createdAt: true,
-    },
-    orderBy: { createdAt: "desc" },
-  });
+  const [users, rolePermissions] = await Promise.all([
+    prisma.user.findMany({
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        active: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: "desc" },
+    }),
+    getRolePermissions(),
+  ]);
 
   return (
     <UsersManager

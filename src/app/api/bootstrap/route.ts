@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { getGuesthouseSettings } from "@/lib/settings";
 import { getSession } from "@/lib/session";
 import { prisma } from "@/lib/db";
-import { can } from "@/lib/permissions";
+import { canWith } from "@/lib/permissions";
+import { getRolePermissions } from "@/lib/role-permissions";
 
 export const dynamic = "force-dynamic";
 
@@ -14,10 +15,13 @@ export async function GET() {
     ]);
 
     let pendingReservations = 0;
-    if (session && can(session.role, "reservations:view")) {
-      pendingReservations = await prisma.reservation.count({
-        where: { status: "PENDING" },
-      });
+    if (session) {
+      const rolePermissions = await getRolePermissions();
+      if (canWith(rolePermissions, session.role, "reservations:view")) {
+        pendingReservations = await prisma.reservation.count({
+          where: { status: "PENDING" },
+        });
+      }
     }
 
     return NextResponse.json({

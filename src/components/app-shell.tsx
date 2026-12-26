@@ -24,10 +24,11 @@ import {
 } from "lucide-react";
 import { signOut } from "@/app/login/actions";
 import {
-  can,
+  canWith,
   navigation,
   roleLabels,
   settingsNavItem,
+  type RolePermissionsMap,
 } from "@/lib/permissions";
 import ThemeToggle from "@/components/theme-toggle";
 import ConnectionStatus from "@/components/connection-status";
@@ -49,8 +50,10 @@ const iconByHref: Record<string, typeof LayoutDashboard> = {
 
 export default function AppShell({
   children,
+  rolePermissions,
 }: {
   children: React.ReactNode;
+  rolePermissions: RolePermissionsMap;
 }) {
   const pathname = usePathname();
   const dispatch = useAppDispatch();
@@ -150,9 +153,9 @@ export default function AppShell({
   }
 
   const visibleNavigation = navigation.filter((item) =>
-    can(user.role, item.permission)
+    canWith(rolePermissions, user.role, item.permission)
   );
-  const canViewSettings = can(user.role, settingsNavItem.permission);
+  const canViewSettings = canWith(rolePermissions, user.role, settingsNavItem.permission);
   const initials = user.name
     .split(" ")
     .map((part) => part[0])

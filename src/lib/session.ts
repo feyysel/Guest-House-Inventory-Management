@@ -4,7 +4,8 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { UserRole } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
-import { can, type Permission } from "@/lib/permissions";
+import type { Permission } from "@/lib/permissions";
+import { canWith, getRolePermissions } from "@/lib/role-permissions";
 
 export const SESSION_COOKIE = "havenstay_session";
 export const SESSION_MAX_AGE = 60 * 60 * 8;
@@ -150,8 +151,9 @@ export async function requireUser(): Promise<SessionUser> {
 
 export async function requirePermission(permission: Permission) {
   const user = await requireUser();
+  const rolePermissions = await getRolePermissions();
 
-  if (!can(user.role, permission)) {
+  if (!canWith(rolePermissions, user.role, permission)) {
     redirect("/unauthorized");
   }
 
@@ -172,7 +174,8 @@ export async function authorize(permission: Permission): Promise<AuthResult> {
     };
   }
 
-  if (!can(user.role, permission)) {
+  const rolePermissions = await getRolePermissions();
+  if (!canWith(rolePermissions, user.role, permission)) {
     return {
       user: null,
       error: "You do not have permission to perform this action.",

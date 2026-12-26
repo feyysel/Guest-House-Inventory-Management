@@ -6,6 +6,7 @@ export const CACHE_KEYS = {
   dashboard: "havenstay:dashboard",
   paymentReservations: "havenstay:payments:reservations",
   settings: "havenstay:settings",
+  rolePermissions: "havenstay:role-permissions",
 } as const;
 
 let client: RedisClient | null = null;

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { can, type Permission } from "@/lib/permissions";
+import type { Permission } from "@/lib/permissions";
+import { canWith, getRolePermissions } from "@/lib/role-permissions";
 import { getSession } from "@/lib/session";
 
 export async function requireApiPermission(permission: Permission) {
@@ -12,7 +13,8 @@ export async function requireApiPermission(permission: Permission) {
     );
   }
 
-  if (!can(user.role, permission)) {
+  const rolePermissions = await getRolePermissions();
+  if (!canWith(rolePermissions, user.role, permission)) {
     return NextResponse.json(
       { error: "You do not have permission to do that." },
       { status: 403 }

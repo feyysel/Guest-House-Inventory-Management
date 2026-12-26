@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import AppShell from "@/components/app-shell";
 import BootstrapProvider from "@/components/bootstrap-provider";
 import { getGuesthouseSettings } from "@/lib/settings";
+import { getRolePermissions } from "@/lib/role-permissions";
 import { getSession } from "@/lib/session";
 import { THEME_STORAGE_KEY } from "@/lib/theme";
 import StoreProvider from "@/store/provider";
@@ -32,9 +33,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const [user, settings] = await Promise.all([
+  const [user, settings, rolePermissions] = await Promise.all([
     getSession(),
     getGuesthouseSettings(),
+    getRolePermissions(),
   ]);
 
   return (
@@ -55,7 +57,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           logoUrl={settings.logoUrl || "/guesthouse-logo.jpg"}
         >
           <BootstrapProvider>
-            <AppShell>{children}</AppShell>
+            <AppShell rolePermissions={rolePermissions}>{children}</AppShell>
           </BootstrapProvider>
         </StoreProvider>
       </body>

@@ -1,16 +1,18 @@
 
 import { prisma } from "@/lib/db";
 import RoomsManager from "@/components/rooms/rooms-manager";
-import { can } from "@/lib/permissions";
+import { canWith } from "@/lib/permissions";
+import { getRolePermissions } from "@/lib/role-permissions";
 import { requirePermission } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
 export default async function RoomsPage() {
   const user = await requirePermission("rooms:view");
-  const databaseRooms = await prisma.room.findMany({
-    orderBy: { roomNumber: "asc" },
-  });
+  const [databaseRooms, rolePermissions] = await Promise.all([
+    prisma.room.findMany({ orderBy: { roomNumber: "asc" } }),
+    getRolePermissions(),
+  ]);
 
   const rooms = databaseRooms.map((room) => ({
     id: room.id,
@@ -32,7 +34,7 @@ export default async function RoomsPage() {
         )
         .join("|")}
       initialRooms={rooms}
-      canDelete={can(user.role, "rooms:delete")}
+      canDelete={canWith(rolePermissions, user.role, "rooms:delete")}
     />
   );
 }

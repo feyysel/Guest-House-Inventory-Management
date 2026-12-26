@@ -1,5 +1,6 @@
 ﻿import { prisma } from "@/lib/db";
-import { can } from "@/lib/permissions";
+import { canWith } from "@/lib/permissions";
+import { getRolePermissions } from "@/lib/role-permissions";
 import { requirePermission } from "@/lib/session";
 import { getGuesthouseSettings } from "@/lib/settings";
 import ExpensesManager from "@/components/expenses/expenses-manager";
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function ExpensesPage() {
   const user = await requirePermission("expenses:view");
 
-  const [expenses, payments, settings] = await Promise.all([
+  const [expenses, payments, settings, rolePermissions] = await Promise.all([
     prisma.expense.findMany({ orderBy: { incurredOn: "desc" } }),
     prisma.payment.findMany({
       where: { status: "COMPLETED" },
@@ -17,6 +18,7 @@ export default async function ExpensesPage() {
       orderBy: { paidAt: "desc" },
     }),
     getGuesthouseSettings(),
+    getRolePermissions(),
   ]);
 
   return (
@@ -34,9 +36,9 @@ export default async function ExpensesPage() {
         date: payment.paidAt.toISOString().slice(0, 10),
       }))}
       currency={settings.currency || "ETB"}
-      canCreate={can(user.role, "expenses:create")}
-      canUpdate={can(user.role, "expenses:update")}
-      canDelete={can(user.role, "expenses:delete")}
+      canCreate={canWith(rolePermissions, user.role, "expenses:create")}
+      canUpdate={canWith(rolePermissions, user.role, "expenses:update")}
+      canDelete={canWith(rolePermissions, user.role, "expenses:delete")}
     />
   );
 }

@@ -6,6 +6,8 @@ import { prisma } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
 import { authorize } from "@/lib/session";
 import { logAudit } from "@/lib/audit";
+import { sanitizeRolePermissions, saveRolePermissions } from "@/lib/role-permissions";
+import type { Permission } from "@/lib/permissions";
 
 export type UserActionResult = {
   success: boolean;
@@ -176,5 +178,41 @@ export async function deleteUser(userId: string): Promise<UserActionResult> {
     return { success: true, message: "User deleted." };
   } catch {
     return { success: false, message: "Could not delete the user." };
+  }
+}
+
+export async function updateRolePermissions(input: {
+  role: UserRole;
+  permissions: Permission[];
+}): Promise<UserActionResult> {
+  const auth = await authorize("users:update");
+  if (!auth.user) return { success: false, message: auth.error };
+
+  if (!validRole(input.role)) {
+    return { success: false, message: "Choose a valid role." };
+  }
+
+  try {
+    const { getRolePermissions } = await import("@/lib/role-permissions");
+    const current = await getRolePermissions();
+    const next = sanitizeRolePermissions({
+      ...current,
+      [input.role]: Array.isArray(input.permissions) ? input.permissions : [],
+    });
+
+    await saveRolePermissions(next);
+    await logAudit({
+      user: auth.user,
+      action: "role.permissions_updated",
+      entityType: "RolePermission",
+      entityId: input.role,
+      details: `${input.role} permissions updated (${next[input.role].length} permissions)`,
+    });
+    revalidatePath("/users");
+    revalidatePath("/", "layout");
+    return { success: true, message: `${input.role} permissions updated.` };
+  } catch (error) {
+    console.error("Update role permissions failed:", error);
+    return { success: false, message: "Could not update permissions." };
   }
 }
