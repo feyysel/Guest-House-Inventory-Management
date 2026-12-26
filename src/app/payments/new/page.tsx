@@ -194,8 +194,8 @@ async function handleSubmit(event: FormEvent<HTMLFormElement>) {
             <option value="">Select a reservation</option>
             {reservations.map((reservation) => (
               <option key={reservation.id} value={reservation.id}>
-                {reservation.bookingCode} â€”{" "}
-                {reservation.guest.firstName} {reservation.guest.lastName} â€”{" "}
+                {reservation.bookingCode} —{" "}
+                {reservation.guest.firstName} {reservation.guest.lastName} —{" "}
                 Room {reservation.room.name}
               </option>
             ))}

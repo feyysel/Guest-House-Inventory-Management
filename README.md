@@ -86,9 +86,9 @@ If you used demo seed for testing, delete/disable demo users and change password
 
 ## Roles & access
 
-- **Administrator** â€” full access, including staff accounts and deletions.
-- **Manager** â€” daily operations, payments, expenses, reports, and settings.
-- **Receptionist** â€” rooms, reservations, guests, and payments.
+- **Administrator** — full access, including staff accounts and deletions.
+- **Manager** — daily operations, payments, expenses, reports, and settings.
+- **Receptionist** — rooms, reservations, guests, and payments.
 
 ## Environment variables
 
@@ -154,9 +154,9 @@ psql "$DATABASE_URL" < backup.sql
 
 ## Docs
 
-- `docs/FRESH_INSTALL_AND_QA.md` â€” fresh install + QA checklist
-- `docs/OPERATIONS.md` â€” logging, monitoring, backups
-- `DEPLOYMENT.md` â€” deployment guide
+- `docs/FRESH_INSTALL_AND_QA.md` — fresh install + QA checklist
+- `docs/OPERATIONS.md` — logging, monitoring, backups
+- `DEPLOYMENT.md` — deployment guide
 
 ## Scripts
 
