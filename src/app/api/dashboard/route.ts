@@ -73,13 +73,13 @@ export async function GET() {
           prisma.reservation.count({
             where: {
               checkIn: { gte: start, lt: end },
-              status: { notIn: ["CANCELLED", "NO_SHOW"] },
+              status: { in: ["PENDING", "CONFIRMED"] },
             },
           }),
           prisma.reservation.count({
             where: {
               checkOut: { gte: start, lt: end },
-              status: { notIn: ["CANCELLED", "NO_SHOW"] },
+              status: { in: ["CHECKED_IN", "CONFIRMED"] },
             },
           }),
           prisma.payment.aggregate({

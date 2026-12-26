@@ -156,7 +156,7 @@ export default function DashboardClient({
   useEffect(() => {
     let cancelled = false;
 
-    async function loadDashboard() {
+    async function loadDashboard(silent = false) {
       try {
         const response = await fetch("/api/dashboard", {
           cache: "no-store",
@@ -178,7 +178,7 @@ export default function DashboardClient({
           setError("");
         }
       } catch (err) {
-        if (!cancelled) {
+        if (!cancelled && !silent) {
           setError(
             err instanceof Error
               ? err.message
@@ -190,10 +190,20 @@ export default function DashboardClient({
       }
     }
 
-    loadDashboard();
+    void loadDashboard();
+    const id = window.setInterval(() => void loadDashboard(true), 30000);
+    const onFocus = () => void loadDashboard(true);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void loadDashboard(true);
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisible);
 
     return () => {
       cancelled = true;
+      window.clearInterval(id);
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [dispatch]);
 
