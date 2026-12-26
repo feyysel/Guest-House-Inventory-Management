@@ -154,7 +154,7 @@ async function handleSubmit(event: FormEvent<HTMLFormElement>) {
           href="/payments"
           className="text-sm text-blue-600 hover:underline"
         >
-          â† Back to Payments
+          ← Back to Payments
         </Link>
         <h1 className="mt-3 text-2xl font-bold text-gray-900">
           Record Payment
