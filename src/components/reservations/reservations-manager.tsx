@@ -304,12 +304,15 @@ export default function ReservationsManager({
           ? nextRoom.pricePerNight * nextNights
           : (nextRoom.pricePerNight * nextNights) / 2
         : 0;
+    const nextCredit = applyCredit && selectedExistingGuest ? Math.min(selectedExistingGuest.creditBalance, nextMinimum) : 0;
+    const nextCashMinimum = Math.max(0, nextMinimum - nextCredit);
 
     if (
+      nextCashMinimum >= 0 &&
       nextMinimum > 0 &&
-      Math.abs(depositEntered - minimumDeposit) < 0.005
+      Math.abs(depositEntered - cashMinimumDeposit) < 0.005
     ) {
-      setPaymentAmount((Math.ceil(nextMinimum * 100) / 100).toFixed(2));
+      setPaymentAmount((Math.ceil(nextCashMinimum * 100) / 100).toFixed(2));
     }
   }
 
@@ -532,9 +535,17 @@ export default function ReservationsManager({
                             setPhone(g.phone);
                             setEmail(g.email ?? "");
                             setIdNumber(g.idNumber ?? "");
-                            setApplyCredit(g.creditBalance > 0);
+                            const hasCredit = g.creditBalance > 0;
+                            setApplyCredit(hasCredit);
+                            if (hasCredit && minimumDeposit > 0) {
+                              const cash = Math.max(0, minimumDeposit - Math.min(g.creditBalance, minimumDeposit));
+                              setPaymentAmount(cash > 0 ? cash.toFixed(2) : "0");
+                            }
                           } else {
                             setApplyCredit(false);
+                            if (minimumDeposit > 0) {
+                              setPaymentAmount((Math.ceil(minimumDeposit * 100) / 100).toFixed(2));
+                            }
                           }
                         }}
                         className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
@@ -565,7 +576,8 @@ export default function ReservationsManager({
                                   const cash = Math.max(0, minimumDeposit - credit);
                                   setPaymentAmount(cash > 0 ? cash.toFixed(2) : "0");
                                 } else {
-                                  setPaymentAmount(suggestedDeposit > 0 ? suggestedDeposit.toFixed(2) : "");
+                                  const full = Math.ceil(minimumDeposit * 100) / 100;
+                                  setPaymentAmount(full > 0 ? full.toFixed(2) : "");
                                 }
                               }}
                             />
@@ -820,8 +832,8 @@ export default function ReservationsManager({
                         {minimumDeposit <= 0
                           ? "Choose a room and dates to see the minimum."
                           : paymentAmount && !depositIsValid
-                            ? `Below the ${formatETB(minimumDeposit)} minimum.`
-                            : `Minimum: ${formatETB(minimumDeposit)}.`}
+                            ? `Below the ${formatETB(cashMinimumDeposit)} minimum${effectiveCreditToApply > 0 ? " (after credit)" : ""}.`
+                            : `Minimum: ${formatETB(cashMinimumDeposit)}${effectiveCreditToApply > 0 ? " (after credit)" : ""}.`}
                       </span>
                       <button
                         type="button"
