@@ -81,42 +81,69 @@ export default function GuestsTable({ guests }: Props) {
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50 text-gray-500">
-              <tr>
-                <th className="px-5 py-4 font-semibold">Guest</th>
-                <th className="px-5 py-4 font-semibold">Phone</th>
-                <th className="px-5 py-4 font-semibold">Email</th>
-                <th className="px-5 py-4 font-semibold">Kebele ID / Fan No.</th>
-                <th className="px-5 py-4 font-semibold">Reservations</th>
-                <th className="px-5 py-4 font-semibold">Registered</th>
-              </tr>
-            </thead>
+        <>
+          <div className="space-y-3 p-4 md:hidden">
+            {paginatedGuests.map((guest) => (
+              <Link
+                key={guest.id}
+                href={`/guests/${guest.id}`}
+                className="block rounded-xl border border-gray-200 bg-white p-4 shadow-sm active:bg-gray-50"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="font-semibold text-gray-900">{guest.firstName} {guest.lastName}</p>
+                    <p className="mt-1 text-sm text-gray-600">{guest.phone || "No phone"}</p>
+                  </div>
+                  <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
+                    {guest.reservationCount} res.
+                  </span>
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-gray-500">
+                  <p><span className="font-medium text-gray-700">ID:</span> {guest.idNumber || "—"}</p>
+                  <p><span className="font-medium text-gray-700">Registered:</span> {new Date(guest.createdAt).toLocaleDateString()}</p>
+                  <p className="col-span-2 truncate"><span className="font-medium text-gray-700">Email:</span> {guest.email || "—"}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
 
-            <tbody className="divide-y divide-gray-100">
-              {paginatedGuests.map((guest) => (
-                <tr key={guest.id} className="hover:bg-gray-50">
-                  <td className="px-5 py-4">
-                    <Link
-                      href={`/guests/${guest.id}`}
-                      className="font-medium text-blue-600 hover:text-blue-800 hover:underline"
-                    >
-                      {guest.firstName} {guest.lastName}
-                    </Link>
-                  </td>
-                  <td className="px-5 py-4 text-gray-600">{guest.phone || "—"}</td>
-                  <td className="px-5 py-4 text-gray-600">{guest.email || "—"}</td>
-                  <td className="px-5 py-4 text-gray-600">{guest.idNumber || "—"}</td>
-                  <td className="px-5 py-4 text-gray-600">{guest.reservationCount}</td>
-                  <td className="px-5 py-4 text-gray-600">
-                    {new Date(guest.createdAt).toLocaleDateString()}
-                  </td>
+          <div className="hidden overflow-x-auto md:block">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-gray-50 text-gray-500">
+                <tr>
+                  <th className="px-5 py-4 font-semibold">Guest</th>
+                  <th className="px-5 py-4 font-semibold">Phone</th>
+                  <th className="px-5 py-4 font-semibold">Email</th>
+                  <th className="px-5 py-4 font-semibold">Kebele ID / Fan No.</th>
+                  <th className="px-5 py-4 font-semibold">Reservations</th>
+                  <th className="px-5 py-4 font-semibold">Registered</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+
+              <tbody className="divide-y divide-gray-100">
+                {paginatedGuests.map((guest) => (
+                  <tr key={guest.id} className="hover:bg-gray-50">
+                    <td className="px-5 py-4">
+                      <Link
+                        href={`/guests/${guest.id}`}
+                        className="font-medium text-blue-600 hover:text-blue-800 hover:underline"
+                      >
+                        {guest.firstName} {guest.lastName}
+                      </Link>
+                    </td>
+                    <td className="px-5 py-4 text-gray-600">{guest.phone || "—"}</td>
+                    <td className="px-5 py-4 text-gray-600">{guest.email || "—"}</td>
+                    <td className="px-5 py-4 text-gray-600">{guest.idNumber || "—"}</td>
+                    <td className="px-5 py-4 text-gray-600">{guest.reservationCount}</td>
+                    <td className="px-5 py-4 text-gray-600">
+                      {new Date(guest.createdAt).toLocaleDateString()}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       <div className="flex flex-col gap-4 border-t border-gray-200 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -134,7 +161,7 @@ export default function GuestsTable({ guests }: Props) {
           </select>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm text-gray-500 mr-2">Page {safeCurrentPage} of {totalPages}</span>
           <button
             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}

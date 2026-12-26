@@ -311,7 +311,47 @@ export default function PaymentHistoryFilters({ payments }: Props) {
         Showing {filteredPayments.length} of {payments.length} payments
       </p>
 
-      <div className="overflow-x-auto rounded-xl border bg-white">
+      <div className="space-y-3 md:hidden">
+        {paginatedPayments.map((payment) => (
+          <div key={payment.id} className="rounded-xl border bg-white p-4 shadow-sm">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="font-semibold text-gray-900">{payment.guestName}</p>
+                <p className="mt-1 text-xs text-gray-500">{payment.bookingCode} · {payment.roomName}</p>
+              </div>
+              <span
+                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                  payment.status === "COMPLETED"
+                    ? "bg-green-100 text-green-700"
+                    : payment.status === "PENDING"
+                      ? "bg-amber-100 text-amber-700"
+                      : payment.status === "FAILED"
+                        ? "bg-red-100 text-red-700"
+                        : "bg-gray-100 text-gray-700"
+                }`}
+              >
+                {payment.status}
+              </span>
+            </div>
+            <div className="mt-3 flex items-center justify-between gap-3">
+              <div>
+                <p className="text-lg font-bold text-gray-900">{money(payment.amount)}</p>
+                <p className="text-xs text-gray-500">{payment.method.replaceAll("_", " ")} · {new Date(payment.paidAt).toLocaleDateString()}</p>
+              </div>
+              <Link href={`/payments/${payment.id}`} className="rounded-lg border border-blue-200 px-3 py-2 text-sm font-medium text-blue-700">
+                View
+              </Link>
+            </div>
+          </div>
+        ))}
+        {filteredPayments.length === 0 && (
+          <div className="rounded-xl border bg-white px-5 py-12 text-center text-gray-500">
+            No payments match your filters.
+          </div>
+        )}
+      </div>
+
+      <div className="hidden overflow-x-auto rounded-xl border bg-white md:block">
         <table className="w-full min-w-[900px] text-left text-sm">
           <thead className="border-b bg-gray-50 text-gray-600">
             <tr>

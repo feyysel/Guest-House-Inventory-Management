@@ -357,6 +357,24 @@ export default function AppShell({
             Powered by <strong className="app-footer-brand">BFORA CREATIVE</strong>
           </span>
         </footer>
+
+        <nav className="mobile-bottom-nav" aria-label="Quick navigation">
+          {[
+            { href: "/", label: "Home", Icon: LayoutDashboard, show: true },
+            { href: "/reservations", label: "Reserve", Icon: CalendarCheck, show: canWith(rolePermissions, user.role, "reservations:view") },
+            { href: "/guests", label: "Guests", Icon: Users, show: canWith(rolePermissions, user.role, "guests:view") },
+            { href: "/payments", label: "Payments", Icon: CircleDollarSign, show: canWith(rolePermissions, user.role, "payments:view") },
+          ].filter((item) => item.show).map(({ href, label, Icon }) => {
+            const active = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+            return (
+              <Link key={href} href={href} prefetch className={`mobile-bottom-nav-item ${active ? "active" : ""}`}>
+                <Icon size={20} />
+                <span>{label}</span>
+                {href === "/reservations" && pendingReservations > 0 && <span className="mobile-bottom-nav-dot" />}
+              </Link>
+            );
+          })}
+        </nav>
       </main>
     </div>
   );

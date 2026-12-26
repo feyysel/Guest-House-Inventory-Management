@@ -2504,6 +2504,60 @@ a.property-selector:hover {
   object-fit: cover;
 }
 
+/* ===== Mobile bottom nav ===== */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    background: var(--topbar);
+    border-top: 1px solid var(--border);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    box-shadow: 0 -8px 24px rgb(31 50 91 / 8%);
+  }
+  .mobile-bottom-nav-item {
+    position: relative;
+    display: flex;
+    min-height: 52px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border-radius: 12px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .mobile-bottom-nav-item.active {
+    color: var(--blue-strong);
+    background: var(--blue-light);
+  }
+  .mobile-bottom-nav-dot {
+    position: absolute;
+    top: 8px;
+    right: 22%;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #ef4444;
+    box-shadow: 0 0 0 2px var(--surface-solid);
+  }
+  .main-area { padding-bottom: 76px; }
+  .app-footer { padding-bottom: 8px; }
+}
+
 /* ===== Print (receipt / exports) ===== */
 @media print {
   body {
@@ -2544,6 +2598,7 @@ a.property-selector:hover {
   body:has(.receipt-print-page) .sidebar,
   body:has(.receipt-print-page) .topbar,
   body:has(.receipt-print-page) .app-footer,
+  body:has(.receipt-print-page) .mobile-bottom-nav,
   body:has(.receipt-print-page) .mobile-overlay,
   body:has(.receipt-print-page) .connection-status-wrap,
   body:has(.receipt-print-page) .no-print {
