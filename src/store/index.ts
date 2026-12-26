@@ -13,6 +13,7 @@ export type ReservationDraft = {
   lastName: string;
   phone: string;
   email: string;
+  idNumber: string;
   roomId: string;
   checkIn: string;
   checkOut: string;
@@ -30,6 +31,7 @@ const emptyDraft: ReservationDraft = {
   lastName: "",
   phone: "",
   email: "",
+  idNumber: "",
   roomId: "",
   checkIn: "",
   checkOut: "",

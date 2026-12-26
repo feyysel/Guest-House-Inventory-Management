@@ -14,6 +14,7 @@ export default function CreateGuestForm() {
     email: "",
     address: "",
     nationality: "",
+    idNumber: "",
     notes: "",
   });
 
@@ -157,6 +158,18 @@ export default function CreateGuestForm() {
             onChange={handleChange}
             maxLength={100}
             autoComplete="country-name"
+            className={inputClass}
+          />
+        </label>
+
+        <label className="block text-sm font-medium text-gray-700">
+          Kebele ID / Fan Number (National ID)
+          <input
+            name="idNumber"
+            value={form.idNumber}
+            onChange={handleChange}
+            maxLength={100}
+            placeholder="Kebele ID or Fan number"
             className={inputClass}
           />
         </label>

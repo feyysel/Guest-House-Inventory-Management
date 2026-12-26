@@ -34,6 +34,7 @@ export default async function ReservationsPage() {
           lastName: true,
           phone: true,
           email: true,
+          idNumber: true,
           creditBalance: true,
         },
       }),
@@ -71,6 +72,7 @@ export default async function ReservationsPage() {
       bookingCode: reservation.bookingCode,
       guestName: `${reservation.guest.firstName} ${reservation.guest.lastName}`,
       phone: reservation.guest.phone,
+      idNumber: reservation.guest.idNumber,
       roomNumber: reservation.room.roomNumber,
       checkIn: reservation.checkIn.toISOString().slice(0, 10),
       checkOut: reservation.checkOut.toISOString().slice(0, 10),
@@ -125,6 +127,7 @@ export default async function ReservationsPage() {
         lastName: g.lastName,
         phone: g.phone,
         email: g.email,
+        idNumber: g.idNumber,
         creditBalance: Number(g.creditBalance ?? 0),
       }))}
     />

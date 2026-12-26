@@ -9,6 +9,7 @@ type Guest = {
   lastName: string;
   phone: string | null;
   email: string | null;
+  idNumber: string | null;
   createdAt: string;
   reservationCount: number;
 };
@@ -32,6 +33,7 @@ export default function GuestsTable({ guests }: Props) {
         `${guest.firstName} ${guest.lastName}`,
         guest.phone ?? "",
         guest.email ?? "",
+        guest.idNumber ?? "",
       ].some((value) => value.toLowerCase().includes(q))
     );
   }, [guests, search]);
@@ -61,7 +63,7 @@ export default function GuestsTable({ guests }: Props) {
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search name, phone, or email..."
+          placeholder="Search name, phone, email, or ID number..."
           aria-label="Search guests"
           className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:max-w-sm"
         />
@@ -75,7 +77,7 @@ export default function GuestsTable({ guests }: Props) {
           <p className="mt-2 text-sm text-gray-500">
             {guests.length === 0
               ? "Guests will appear here when reservations are created."
-              : "Try another name, phone number, or email address."}
+              : "Try another name, phone number, email address, or ID number."}
           </p>
         </div>
       ) : (
@@ -86,6 +88,7 @@ export default function GuestsTable({ guests }: Props) {
                 <th className="px-5 py-4 font-semibold">Guest</th>
                 <th className="px-5 py-4 font-semibold">Phone</th>
                 <th className="px-5 py-4 font-semibold">Email</th>
+                <th className="px-5 py-4 font-semibold">Kebele ID / Fan No.</th>
                 <th className="px-5 py-4 font-semibold">Reservations</th>
                 <th className="px-5 py-4 font-semibold">Registered</th>
               </tr>
@@ -104,6 +107,7 @@ export default function GuestsTable({ guests }: Props) {
                   </td>
                   <td className="px-5 py-4 text-gray-600">{guest.phone || "—"}</td>
                   <td className="px-5 py-4 text-gray-600">{guest.email || "—"}</td>
+                  <td className="px-5 py-4 text-gray-600">{guest.idNumber || "—"}</td>
                   <td className="px-5 py-4 text-gray-600">{guest.reservationCount}</td>
                   <td className="px-5 py-4 text-gray-600">
                     {new Date(guest.createdAt).toLocaleDateString()}

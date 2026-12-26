@@ -92,6 +92,7 @@ export default async function ReservationPrintPage({ params }: Props) {
                 <p><span className="text-gray-500">Email:</span> {guest.email || "—"}</p>
                 <p><span className="text-gray-500">Address:</span> {guest.address || "—"}</p>
                 <p><span className="text-gray-500">Nationality:</span> {guest.nationality || "—"}</p>
+                <p><span className="text-gray-500">Kebele ID / Fan Number:</span> {guest.idNumber || "—"}</p>
               </div>
             </div>
             <div>

@@ -12,6 +12,7 @@ type Guest = {
   email: string | null;
   address: string | null;
   nationality: string | null;
+  idNumber: string | null;
   notes: string | null;
 };
 
@@ -25,6 +26,7 @@ export default function EditGuestForm({ guest }: { guest: Guest }) {
     email: guest.email ?? "",
     address: guest.address ?? "",
     nationality: guest.nationality ?? "",
+    idNumber: guest.idNumber ?? "",
     notes: guest.notes ?? "",
   });
 
@@ -157,6 +159,18 @@ export default function EditGuestForm({ guest }: { guest: Guest }) {
             value={form.nationality}
             onChange={handleChange}
             maxLength={100}
+            className={inputClass}
+          />
+        </label>
+
+        <label className="text-sm font-medium text-gray-700">
+          Kebele ID / Fan Number (National ID)
+          <input
+            name="idNumber"
+            value={form.idNumber}
+            onChange={handleChange}
+            maxLength={100}
+            placeholder="Kebele ID or Fan number"
             className={inputClass}
           />
         </label>

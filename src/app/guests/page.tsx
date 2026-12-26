@@ -30,6 +30,7 @@ export default async function GuestsPage() {
     lastName: guest.lastName,
     phone: guest.phone,
     email: guest.email,
+    idNumber: guest.idNumber,
     createdAt: guest.createdAt.toISOString(),
     reservationCount: guest._count.reservations,
   }));

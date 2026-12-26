@@ -88,6 +88,7 @@ model Guest {
   phone         String
   address       String?
   nationality   String?
+  idNumber      String?
   notes         String?
   creditBalance Decimal  @default(0) @db.Decimal(12, 2)
   createdAt     DateTime @default(now())

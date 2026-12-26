@@ -30,6 +30,7 @@ type Reservation = {
   bookingCode: string;
   guestName: string;
   phone: string;
+  idNumber: string | null;
   roomNumber: string;
   checkIn: string;
   checkOut: string;
@@ -63,6 +64,7 @@ type ExistingGuest = {
   lastName: string;
   phone: string;
   email: string | null;
+  idNumber: string | null;
   creditBalance: number;
 };
 
@@ -142,6 +144,7 @@ export default function ReservationsManager({
   const lastName = draft.lastName;
   const phone = draft.phone;
   const email = draft.email;
+  const idNumber = draft.idNumber;
   const roomId = draft.roomId;
   const checkIn = draft.checkIn || defaultCheckIn;
   const checkOut = draft.checkOut || defaultCheckOut;
@@ -174,6 +177,7 @@ export default function ReservationsManager({
             reservation.bookingCode,
             reservation.guestName,
             reservation.phone,
+            reservation.idNumber ?? "",
             reservation.roomNumber,
             reservation.status,
           ].some((value) => String(value).toLowerCase().includes(q));
@@ -199,6 +203,7 @@ export default function ReservationsManager({
   const setLastName = (value: string) => updateDraft({ lastName: value });
   const setPhone = (value: string) => updateDraft({ phone: value });
   const setEmail = (value: string) => updateDraft({ email: value });
+  const setIdNumber = (value: string) => updateDraft({ idNumber: value });
   const setRoomId = (value: string) => updateDraft({ roomId: value });
   const setCheckIn = (value: string) => updateDraft({ checkIn: value });
   const setCheckOut = (value: string) => updateDraft({ checkOut: value });
@@ -349,6 +354,7 @@ export default function ReservationsManager({
         lastName,
         phone,
         email,
+        idNumber,
         roomId,
         checkIn,
         checkOut: openEnded ? "" : checkOut,
@@ -525,6 +531,7 @@ export default function ReservationsManager({
                             setLastName(g.lastName);
                             setPhone(g.phone);
                             setEmail(g.email ?? "");
+                            setIdNumber(g.idNumber ?? "");
                             setApplyCredit(g.creditBalance > 0);
                           } else {
                             setApplyCredit(false);
@@ -535,7 +542,7 @@ export default function ReservationsManager({
                         <option value="">New guest</option>
                         {guests.map((g) => (
                           <option key={g.id} value={g.id}>
-                            {g.firstName} {g.lastName} — {g.phone}{g.creditBalance > 0 ? ` (Credit: ETB ${g.creditBalance.toFixed(2)})` : ""}
+                            {g.firstName} {g.lastName} — {g.phone}{g.idNumber ? ` · ID: ${g.idNumber}` : ""}{g.creditBalance > 0 ? ` (Credit: ETB ${g.creditBalance.toFixed(2)})` : ""}
                           </option>
                         ))}
                       </select>
@@ -606,7 +613,7 @@ export default function ReservationsManager({
                       />
                     </label>
 
-                    <label className="text-sm font-medium text-slate-700 sm:col-span-2 lg:col-span-3">
+                    <label className="text-sm font-medium text-slate-700">
                       Email address (optional)
                       <input
                         type="email"
@@ -615,6 +622,17 @@ export default function ReservationsManager({
                         onChange={(event) => setEmail(event.target.value)}
                         className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 font-normal outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
                         placeholder="guest@example.com"
+                      />
+                    </label>
+
+                    <label className="text-sm font-medium text-slate-700">
+                      Kebele ID / Fan Number (National ID) (optional)
+                      <input
+                        maxLength={100}
+                        value={idNumber}
+                        onChange={(event) => setIdNumber(event.target.value)}
+                        className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 font-normal outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                        placeholder="Kebele ID or Fan number"
                       />
                     </label>
                   </div>

@@ -22,6 +22,7 @@ export type ReservationInput = {
   lastName: string;
   phone: string;
   email?: string;
+  idNumber?: string;
   roomId: string;
   checkIn: string;
   checkOut?: string;
@@ -82,6 +83,7 @@ export async function createReservation(
     const lastName = input.lastName.trim();
     const phone = input.phone.trim();
     const email = input.email?.trim() || null;
+    const idNumber = input.idNumber?.trim() || "";
     const notes = input.notes?.trim() || null;
 
     if (!firstName || !lastName || !phone) {
@@ -109,6 +111,13 @@ export async function createReservation(
       return {
         success: false,
         message: "Enter a valid email address.",
+      };
+    }
+
+    if (idNumber.length > 100) {
+      return {
+        success: false,
+        message: "Kebele ID / Fan Number must be 100 characters or fewer.",
       };
     }
 
@@ -258,6 +267,16 @@ export async function createReservation(
         if (!existingGuest) {
           throw new Error("GUEST_NOT_FOUND");
         }
+        await tx.guest.update({
+          where: { id: guestId },
+          data: {
+            firstName,
+            lastName,
+            phone,
+            email: email ?? undefined,
+            ...(idNumber ? { idNumber } : {}),
+          },
+        });
       } else {
         // Reuse existing guest by matching phone (and name) to avoid duplicates.
         const existingGuest = await tx.guest.findFirst({
@@ -278,6 +297,7 @@ export async function createReservation(
               lastName,
               phone,
               email: email ?? undefined,
+              ...(idNumber ? { idNumber } : {}),
             },
           });
         } else {
@@ -287,6 +307,7 @@ export async function createReservation(
               lastName,
               phone,
               ...(email ? { email } : {}),
+              ...(idNumber ? { idNumber } : {}),
             },
           });
           guestId = guest.id;

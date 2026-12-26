@@ -59,6 +59,7 @@ export default async function EditGuestPage({ params }: Props) {
             email: guest.email,
             address: guest.address,
             nationality: guest.nationality,
+            idNumber: guest.idNumber,
             notes: guest.notes,
           }}
         />

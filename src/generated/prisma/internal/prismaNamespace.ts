@@ -1093,6 +1093,7 @@ export const GuestScalarFieldEnum = {
   phone: 'phone',
   address: 'address',
   nationality: 'nationality',
+  idNumber: 'idNumber',
   notes: 'notes',
   creditBalance: 'creditBalance',
   createdAt: 'createdAt',

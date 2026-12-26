@@ -17,7 +17,15 @@ export async function POST(request: Request) {
     const email = String(body.email ?? "").trim();
     const address = String(body.address ?? "").trim();
     const nationality = String(body.nationality ?? "").trim();
+    const idNumber = String(body.idNumber ?? "").trim();
     const notes = String(body.notes ?? "").trim();
+
+    if (idNumber.length > 100) {
+      return NextResponse.json(
+        { error: "Kebele ID / Fan Number must be 100 characters or fewer." },
+        { status: 400 }
+      );
+    }
 
     if (!firstName || !lastName || !phone) {
       return NextResponse.json(
@@ -34,6 +42,7 @@ export async function POST(request: Request) {
         email: email || null,
         address: address || null,
         nationality: nationality || null,
+        idNumber: idNumber || null,
         notes: notes || null,
       },
     });

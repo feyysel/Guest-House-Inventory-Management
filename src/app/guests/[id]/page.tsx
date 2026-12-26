@@ -192,6 +192,13 @@ export default async function GuestDetailsPage({ params }: Props) {
               </p>
             </div>
 
+            <div>
+              <p className="text-sm text-gray-500">Kebele ID / Fan Number (National ID)</p>
+              <p className="mt-1 font-medium text-gray-900">
+                {guest.idNumber || "—"}
+              </p>
+            </div>
+
             <div className="sm:col-span-2 lg:col-span-3">
               <p className="text-sm text-gray-500">Notes</p>
               <p className="mt-1 whitespace-pre-wrap font-medium text-gray-900">
