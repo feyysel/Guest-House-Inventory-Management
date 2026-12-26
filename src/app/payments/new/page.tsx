@@ -194,15 +194,13 @@ async function handleSubmit(event: FormEvent<HTMLFormElement>) {
             <option value="">Select a reservation</option>
             {reservations.map((reservation) => (
               <option key={reservation.id} value={reservation.id}>
-                {reservation.bookingCode} —{" "}
-                {reservation.guest.firstName} {reservation.guest.lastName} —{" "}
-                Room {reservation.room.name}
+                {reservation.bookingCode} - {reservation.guest.firstName} {reservation.guest.lastName} - Room {reservation.room.name} (Balance: {formatETB(reservation.balance)})
               </option>
             ))}
           </select>
           {reservations.length === 0 && (
             <p className="mt-1 text-xs text-gray-500">
-              No reservations found. Create a reservation first.
+              No reservations need payment right now.
             </p>
           )}
           {selectedReservation && (
