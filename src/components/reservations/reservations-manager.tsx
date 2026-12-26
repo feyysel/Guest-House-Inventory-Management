@@ -117,6 +117,7 @@ export default function ReservationsManager({
   const reservations = initialReservations;
 
   const [isPending, startTransition] = useTransition();
+  const [pendingAction, setPendingAction] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [messageSuccess, setMessageSuccess] = useState(false);
   const [search, setSearch] = useState("");
@@ -382,7 +383,7 @@ export default function ReservationsManager({
     });
   }
 
-  function handleStatusUpdate(
+  async function handleStatusUpdate(
   reservationId: string,
   nextStatus: ReservationStatus
 ) {
@@ -400,8 +401,9 @@ export default function ReservationsManager({
   }
 
   setMessage("");
-
-  startTransition(async () => {
+  const actionKey = `${reservationId}:${nextStatus}`;
+  setPendingAction(actionKey);
+  try {
     const result = await updateReservationStatus(
       reservationId,
       nextStatus
@@ -413,7 +415,9 @@ export default function ReservationsManager({
     if (result.success) {
       router.refresh();
     }
-  });
+  } finally {
+    setPendingAction(null);
+  }
 }
 
 
@@ -993,15 +997,15 @@ export default function ReservationsManager({
                     <div className="mt-3 flex flex-wrap gap-2">
                       {reservation.status === "PENDING" && (
                         <>
-                          <button type="button" onClick={() => handleStatusUpdate(reservation.id, "CONFIRMED")} disabled={isPending} className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700">Confirm</button>
-                          <button type="button" onClick={() => handleStatusUpdate(reservation.id, "CANCELLED")} disabled={isPending} className="rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">Cancel</button>
+                          <button type="button" onClick={() => handleStatusUpdate(reservation.id, "CONFIRMED")} disabled={pendingAction === `${reservation.id}:CONFIRMED`} className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 disabled:opacity-50">{pendingAction === `${reservation.id}:CONFIRMED` ? 'Confirming...' : 'Confirm'}</button>
+                          <button type="button" onClick={() => handleStatusUpdate(reservation.id, "CANCELLED")} disabled={pendingAction === `${reservation.id}:CANCELLED`} className="rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 disabled:opacity-50">{pendingAction === `${reservation.id}:CANCELLED` ? 'Cancelling...' : 'Cancel'}</button>
                         </>
                       )}
                       {reservation.status === "CONFIRMED" && (
-                        <button type="button" onClick={() => handleStatusUpdate(reservation.id, "CHECKED_IN")} disabled={isPending || reservation.currentBalance > 0} title={reservation.currentBalance > 0 ? "Pay the full room price before check-in" : undefined} className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">Check in</button>
+                        <button type="button" onClick={() => handleStatusUpdate(reservation.id, "CHECKED_IN")} disabled={pendingAction === `${reservation.id}:CHECKED_IN` || reservation.currentBalance > 0} title={reservation.currentBalance > 0 ? "Pay the full room price before check-in" : undefined} className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">{pendingAction === `${reservation.id}:CHECKED_IN` ? 'Checking in...' : 'Check in'}</button>
                       )}
                       {reservation.status === "CHECKED_IN" && (
-                        <button type="button" onClick={() => handleStatusUpdate(reservation.id, "CHECKED_OUT")} disabled={isPending || reservation.currentBalance > 0} title={reservation.currentBalance > 0 ? "Pay the room total and any extra nights before check-out" : undefined} className="rounded-lg bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-700 disabled:cursor-not-allowed disabled:opacity-50">Check out</button>
+                        <button type="button" onClick={() => handleStatusUpdate(reservation.id, "CHECKED_OUT")} disabled={pendingAction === `${reservation.id}:CHECKED_OUT` || reservation.currentBalance > 0} title={reservation.currentBalance > 0 ? "Pay the room total and any extra nights before check-out" : undefined} className="rounded-lg bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-700 disabled:cursor-not-allowed disabled:opacity-50">{pendingAction === `${reservation.id}:CHECKED_OUT` ? 'Checking out...' : 'Check out'}</button>
                       )}
                       {reservation.currentBalance > 0 && ["CONFIRMED", "CHECKED_IN"].includes(reservation.status) && (
                         <Link href={{ pathname: "/payments/new", query: { returnTo: `/reservations` } }} className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700">Pay balance</Link>
@@ -1112,7 +1116,7 @@ export default function ReservationsManager({
           onClick={() =>
             handleStatusUpdate(reservation.id, "CONFIRMED")
           }
-          disabled={isPending}
+          disabled={isPending || pendingAction !== null}
           className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700"
         >
           Confirm
@@ -1123,7 +1127,7 @@ export default function ReservationsManager({
           onClick={() =>
             handleStatusUpdate(reservation.id, "CANCELLED")
           }
-          disabled={isPending}
+          disabled={isPending || pendingAction !== null}
           className="rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700"
         >
           Cancel
